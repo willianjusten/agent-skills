@@ -28,6 +28,7 @@ flowchart LR
 ```text
 /creative-loop a one-button arcade game about a lighthouse keeper --budget 45m
 /creative-loop apps/fog/BRIEF.md --mode overnight --budget 8h
+/creative-loop apps/fog/BRIEF.md --ask never
 /creative-loop a game about tides --budget 20cycles
 /creative-loop a one-file shader toy about rain (in an empty folder: scaffolds itself)
 /creative-loop a game about tides --attempts 3 --mode overnight --budget 8h

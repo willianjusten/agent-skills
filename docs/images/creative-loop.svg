@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="t d">
   <title id="t">The creative loop</title>
-  <desc id="d">You settle the idea with ideation and brief. Then creative-loop scaffolds a run branch and loop log, and runs the inner loop: edit, shot, look, check, commit. The Stop hook is the outer loop: it hands back the next direction, then review cycles that add new ideas. When two reviews run dry or the budget is spent, hand-off sends the video, contact sheet and summary.</desc>
+  <desc id="d">You settle the idea with ideation, art-direction and brief. Then creative-loop scaffolds a run branch and loop log, and runs the inner loop: edit, shot, look, check, commit. The Stop hook is the outer loop: it hands back the next direction, then review cycles that add new ideas. When two reviews run dry or the budget is spent, hand-off sends the video, contact sheet and summary.</desc>
   <style>
     .card{fill:#F6F8FA;stroke:#D1D9E0}
     .surface{fill:#FFFFFF}
@@ -30,32 +30,36 @@
   <line class="green" x1="190" y1="34" x2="218" y2="34" stroke-width="6" stroke-linecap="round"/>
   <text class="ink sub" x="226" y="38">Agent: runs in your session</text>
 
-  <path class="blue" d="M70 120 H300" stroke-width="10" stroke-linecap="round" fill="none"/>
-  <path class="green" d="M300 120 H890" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path class="blue" d="M60 120 H400" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path class="green" d="M400 120 H890" stroke-width="10" stroke-linecap="round" fill="none"/>
 
-  <rect class="surface inkstroke" x="57" y="107" width="26" height="26" rx="7" stroke-width="5"/>
-  <text class="ink name mono" x="70" y="164" text-anchor="middle">ideation</text>
-  <text class="muted sub" x="70" y="182" text-anchor="middle">pitch, you approve</text>
+  <rect class="surface inkstroke" x="47" y="107" width="26" height="26" rx="7" stroke-width="5"/>
+  <text class="ink name mono" x="60" y="164" text-anchor="middle">ideation</text>
+  <text class="muted sub" x="60" y="182" text-anchor="middle">pitch, you approve</text>
 
   <rect class="surface inkstroke" x="187" y="107" width="26" height="26" rx="7" stroke-width="5"/>
-  <text class="ink name mono" x="200" y="164" text-anchor="middle">brief</text>
-  <text class="muted sub" x="200" y="182" text-anchor="middle">BRIEF.md, you approve</text>
+  <text class="ink name mono" x="200" y="164" text-anchor="middle">art-direction</text>
+  <text class="muted sub" x="200" y="182" text-anchor="middle">ART.md, you approve</text>
 
-  <circle class="surface green" cx="360" cy="120" r="11" stroke-width="5"/>
-  <text class="ink name mono" x="360" y="164" text-anchor="middle">creative-loop</text>
-  <text class="muted sub" x="360" y="182" text-anchor="middle">run branch, scaffold, LOOP.md</text>
+  <rect class="surface inkstroke" x="327" y="107" width="26" height="26" rx="7" stroke-width="5"/>
+  <text class="ink name mono" x="340" y="164" text-anchor="middle">brief</text>
+  <text class="muted sub" x="340" y="182" text-anchor="middle">BRIEF.md, you approve</text>
 
-  <circle class="surface green" cx="560" cy="120" r="11" stroke-width="5"/>
-  <text class="ink name" x="560" y="164" text-anchor="middle">Inner loop</text>
-  <text class="muted sub" x="560" y="182" text-anchor="middle">edit, shot, look, check, commit</text>
+  <circle class="surface green" cx="480" cy="120" r="11" stroke-width="5"/>
+  <text class="ink name mono" x="480" y="164" text-anchor="middle">creative-loop</text>
+  <text class="muted sub" x="480" y="182" text-anchor="middle">run branch, scaffold, LOOP.md</text>
+
+  <circle class="surface green" cx="660" cy="120" r="11" stroke-width="5"/>
+  <text class="ink name" x="660" y="164" text-anchor="middle">Inner loop</text>
+  <text class="muted sub" x="660" y="182" text-anchor="middle">edit, shot, look, check, commit</text>
 
   <circle class="surface green" cx="890" cy="120" r="11" stroke-width="5"/>
   <text class="ink name mono" x="890" y="164" text-anchor="middle">hand-off</text>
   <text class="muted sub" x="890" y="182" text-anchor="middle">video, sheet, summary</text>
 
-  <path class="green" d="M720 120 C720 250 480 250 480 120" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
-  <text class="ink name" x="600" y="262" text-anchor="middle">Outer loop: the Stop hook</text>
-  <text class="muted sub" x="600" y="282" text-anchor="middle">budget left: next direction, or a review cycle</text>
-  <text class="muted sub" x="600" y="300" text-anchor="middle">budget spent: lets the agent stop</text>
-  <text class="muted sub" x="725" y="108" text-anchor="middle">budget spent</text>
+  <path class="green" d="M800 120 C800 250 560 250 560 120" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+  <text class="ink name" x="680" y="262" text-anchor="middle">Outer loop: the Stop hook</text>
+  <text class="muted sub" x="680" y="282" text-anchor="middle">budget left: next direction, or a review cycle</text>
+  <text class="muted sub" x="680" y="300" text-anchor="middle">budget spent: lets the agent stop</text>
+  <text class="muted sub" x="805" y="108" text-anchor="middle">budget spent</text>
 </svg>

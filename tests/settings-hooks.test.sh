@@ -36,6 +36,7 @@ check_jq() {
   fi
 }
 
+check_jq "AskUserQuestion runs the ask-never hook" '[.hooks.PreToolUse[] | select(.matcher == "AskUserQuestion") | .hooks[].command] | any(contains("ask-never.sh"))'
 check_jq "Opus is the default session model" '.model == "opus"'
 check_jq "Opus compacts at about 250K" '.modelSettings["claude-opus-5-5"].autoCompactWindow == 250000'
 check_jq "Fable keeps its own effort setting" '.modelSettings["claude-fable-5-2"].effortLevel == "medium"'
