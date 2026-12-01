@@ -130,6 +130,7 @@ link_harness() {
   link_path "$ROOT/harness/claude/settings.json" "$CLAUDE_HOME/settings.json"
   link_path "$ROOT/harness/claude/statusline-command.sh" "$CLAUDE_HOME/statusline-command.sh"
   link_path "$ROOT/harness/claude/hooks/loop-stop.sh" "$CLAUDE_HOME/hooks/loop-stop.sh"
+  link_path "$ROOT/harness/claude/hooks/ask-never.sh" "$CLAUDE_HOME/hooks/ask-never.sh"
   remove_retired_hook_link "$CLAUDE_HOME/hooks/write-scope.sh"
 }
 

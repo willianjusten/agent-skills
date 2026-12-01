@@ -10,6 +10,7 @@ Brief: <one line, or a path to the brief>
 Started: <start>Z
 Budget: 45 minutes, ends <end>Z
 Mode: autonomous
+Ask: gates
 Attempts: 1
 Status: running
 
@@ -30,10 +31,25 @@ User notes and steering, free text.
 - Header lines are `Key: value`, one per line, before the first `##` section. A tool can parse them with `^Key:`.
 - `Started:` is a UTC ISO 8601 time ending in `Z`, such as one written by `date -u +%Y-%m-%dT%H:%M:%SZ`.
 - `Budget:` is either `<N> minutes, ends <ISO time>Z` (also `hours`; only the `ends` time is read) or `<N> cycles`. The hook reads `ends <time>Z` or `<N> cycles`; any other value means no loop.
+- `Ask:` is the check-in policy, `gates`, `never` or `each` ([Check-in policy](#check-in-policy)). A log without it counts as `gates`.
 - `Status:` is `running`, `stopped` or `done`. `stopped` is the user's early exit: the user writes it (or the skill does when the user asks to stop in the conversation) and the hook allows the stop. `done` ends the run before the budget only when the work ran out: every direction is checked and the last two cycles are dry reviews. Otherwise the hook ignores it while budget remains and blocks with a review cycle.
 - `## Directions` holds ordered checkbox lines (`- [ ]` open, `- [x]` done). Only this section is read for directions.
 - A direction line may end in `[hard]` (planned as hard: goes to a Fable builder) or `[independent]` (may run in a parallel worktree); see [builders.md](builders.md).
 - `## Cycles` holds one `- ` line per cycle. The cycle count is the number of those lines, which is what a `<N> cycles` budget spends. A build cycle line ends with the builder's fields, `; builder <name> model <model>[ (hard|failed twice)]; shot <path>; hand-back <one line>`, for example `- 3 <time>Z coins pop on pickup; check 12 PASS; 31 min; builder builder model opus; shot .loop/shots/coins.png; hand-back coin burst added, commit a1b2c3, no open problems`. A merge of parallel builders adds `; merger <branches merged, skipped, undone>`. A review cycle that found nothing short of the brief and no new idea worth doing is a dry review: its line contains `review: dry`, then what it checked and the ideas it rejected, removals included, for example `- 41 <time>Z review: dry, checked the screens sheet and waves 1 to 10, rejected a dash, a second boss and cutting the crate timer`.
+
+## Check-in policy
+
+`--ask` sets `Ask:` (default `gates` in review mode, `never` overnight). A direction line may carry `[AFK]` or `[HITL]` (see the brief's run contract).
+
+| Policy | Behavior |
+| ------ | -------- |
+| `gates` | Ask only at `[HITL]` directions, with a notification. |
+| `never` | `[AFK]` directions run first (`start-run.sh` orders the list). A `[HITL]` direction is built on the recommended option and the question is logged under `## Open items` as `- Question: <text> Assumed: <answer>. ...`. The hook `harness/claude/hooks/ask-never.sh` answers any `AskUserQuestion` call with the recommended option (the label ending `(Recommended)`, else the first) and writes the same line. |
+| `each` | Show the shot and ask after every direction. |
+
+The hook is a `PreToolUse` hook on `AskUserQuestion`. It finds the run like the Stop hook (marker, session) but never binds an unbound marker, and it answers only while `Ask: never` and `Status: running`. Otherwise, and on any error, it prints nothing, so the question reaches the user. It answers with `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow", "updatedInput": {<the original tool input>, "answers": {"<question text>": "<option label>"}}}}`.
+
+A reply is an `Answer: <text>` line the user writes under a logged question. Before each direction the loop turns every `Answer:` not yet applied into a new unchecked direction (the question in its words) and marks the line `(applied)`.
 
 ## Active run
 

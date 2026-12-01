@@ -87,6 +87,10 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/ask-never.sh\""
+          },
+          {
+            "type": "command",
             "command": "afplay /System/Library/Sounds/Hero.aiff",
             "async": true
           }
