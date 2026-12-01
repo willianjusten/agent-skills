@@ -12,7 +12,7 @@ The skills were written for the lab monorepo: they named its packages, its `pnpm
 2. **One adapter per repo.** A JSON file in the repo records what differs between repos: its commands, its stack, and where assets, the asset manifest and the credits file live. Every skill reads that one file. The lab's adapter lives in the lab repo, not in a skill.
 3. **No default stack.** The brief decides the stack per piece (3D scene, 2D, 2.5D layers, shader piece, single HTML file) and the adapter records it. Stack detail lives in one reference per stack.
 4. **Reusable code is copied.** Scripts and runtime modules (shot and record, asset scripts, the audio module, later parallax and sprite code) ship in a skill's `scripts/` and are copied into the target repo, which then owns them.
-5. **Secrets come from the environment.** A skill names an environment variable, never a key.
+5. **Secrets stay outside every repo.** A skill names an environment variable, never a key. A script takes the value from the environment, or from one private file in the user's home folder, so it works the same in any repo and in a headless run.
 
 ## Considered options
 
