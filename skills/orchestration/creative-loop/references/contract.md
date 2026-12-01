@@ -12,7 +12,7 @@ Treat the input as a contract when it has all five of: priorities, constraints, 
 
 ## Reading it in the run
 
-- Directions: the `[AFK]` or `[HITL]` label stays on the `LOOP.md` line; this skill does not act on it beyond keeping it.
+- Directions: the `[AFK]` or `[HITL]` label stays on the `LOOP.md` line. With `--ask never` (the overnight default) `start-run.sh` runs `[AFK]` directions first, and a `[HITL]` direction is built on the recommended option with the question logged under `## Open items`; with `gates` the loop asks at each `[HITL]` one; with `each` it asks after every direction (see `loop-log.md`, Check-in policy).
 - Priorities decide a conflict between a direction and a check; the first one wins.
 - Review views are the poses or screens every review shoots.
 - Target: a review cycle reports the frame budget, draw calls, triangles and texture memory it measured against it.

@@ -9,7 +9,7 @@ Terms used across the skills and harness in this repo.
 - **Loop**: one `/creative-loop` run on one app, from a pitch or brief to a checked, recorded build, on its own branch and in the user's session. See `docs/adr/0002-thin-loop.md`.
 - **Inner loop**: edit, shot, look, check, commit. Takes minutes and ends with one `## Cycles` line.
 - **Outer loop**: the Stop hook. Each time the agent tries to stop before the run is finished, it hands back the next direction or a review cycle. The run is finished when the done rule says so (`done-rule.py`: no 0 in the blind reviewers' findings, check and target met, two reviewers at hand-off), or ends as done with open items, or when the budget is spent.
-- **Direction**: one line of the brief's Next directions list, copied into the log as `- [ ]` and ticked when met.
+- **Direction**: one line of the Next directions list in the brief's run contract, copied into the log as `- [ ]` and ticked when met.
 - **Attempt**: one of two or three parallel builds of the same brief (`--attempts`), each on its own branch and worktree. The user picks one.
 - **Check**: a script that passes or fails (`pnpm check <app>`); the only guardrail inside the loop. No model judges taste.
 - **Demo mode**: what an app does with no input (`?demo=1`), so a recorder sees a full loop.
