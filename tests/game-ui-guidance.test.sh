@@ -20,10 +20,16 @@ assert_text "brief features name the screen they are shown on" 'Shown on' "$BRIE
 assert_text "brief cuts a feature that only adds to a full screen" 'what it displaces' "$BRIEF/SKILL.md"
 
 LOOP="$REPO_ROOT/skills/orchestration/creative-loop"
-assert_text "loop review names one thing to remove or simplify" 'one thing to remove or simplify' "$LOOP/SKILL.md"
-assert_text "loop ideas include removals" 'removals and simplifications' "$LOOP/SKILL.md"
+assert_text "loop treats removing content as a fix" 'removing or moving content counts as a fix' "$LOOP/SKILL.md"
+assert_text "the builder's own review adds no direction" 'adds no direction' "$LOOP/SKILL.md"
+for profile in game experiment site; do
+  assert_text "profile-$profile: own look briefs the builder, never a stop or direction" 'never ends or extends a run' "$LOOP/references/profile-$profile.md"
+  if grep -qiE 'three weakest|one thing to remove or simplify' "$LOOP/references/profile-$profile.md" "$LOOP/SKILL.md"; then fail "no self-review quota in $profile"; else pass "no self-review quota in $profile"; fi
+done
 assert_text "loop cycle line names what moved behind a button" 'moved behind a button' "$LOOP/references/profile-game.md"
 assert_text "UI pass reads the screens sheet" 'screens sheet' "$LOOP/references/ui-pass.md"
+assert_text "UI pass: ui layout FAILs are fixed at the cause, never by editing a threshold" 'fix every .ui layout. FAIL at its cause, never by editing a threshold' "$LOOP/references/ui-pass.md"
+assert_text "profile-game: fix every ui layout FAIL" 'fix every .ui layout. FAIL' "$LOOP/references/profile-game.md"
 assert_text "UI pass removes one thing" 'Remove one thing' "$LOOP/references/ui-pass.md"
 assert_text "UI pass checks phones only when asked" 'only when the user asked for mobile' "$LOOP/references/ui-pass.md"
 assert_text "hand-off sends the screens sheet" 'screens sheet' "$LOOP/references/hand-off.md"
