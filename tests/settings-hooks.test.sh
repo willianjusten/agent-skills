@@ -26,4 +26,20 @@ else
   failures=$((failures + 1))
 fi
 
+check_jq() {
+  local label="$1" expr="$2"
+  if jq -e "$expr" "$SETTINGS" >/dev/null; then
+    echo "ok   $label"
+  else
+    echo "FAIL $label"
+    failures=$((failures + 1))
+  fi
+}
+
+check_jq "Opus is the default session model" '.model == "opus"'
+check_jq "Opus compacts at about 250K" '.modelSettings["claude-opus-5-5"].autoCompactWindow == 250000'
+check_jq "Fable keeps its own effort setting" '.modelSettings["claude-fable-5-2"].effortLevel == "medium"'
+check_jq "Bash output is capped at about 8000 characters" '.env.BASH_MAX_OUTPUT_LENGTH == "8000"'
+check_jq "artifact publishing permissions are allowed" '[.permissions.allow[] | select(startswith("mcp__claude-artifacts__"))] | length == 3'
+
 [ "$failures" -eq 0 ] || exit 1
