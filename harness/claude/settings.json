@@ -1,6 +1,7 @@
 {
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "BASH_MAX_OUTPUT_LENGTH": "8000"
   },
   "attribution": {
     "commit": "",
@@ -25,7 +26,10 @@
       "Bash(git rebase *)",
       "Bash(npx tsc *)",
       "Bash(gh issue *)",
-      "Bash(gh pr view *)"
+      "Bash(gh pr view *)",
+      "mcp__claude-artifacts__publish_files",
+      "mcp__claude-artifacts__publish_version",
+      "mcp__claude-artifacts__edit_version"
     ],
     "deny": [
       "Bash(rm -rf *)",
@@ -116,12 +120,16 @@
       "effortLevel": "medium"
     },
     "claude-opus-5-5": {
-      "autoCompactWindow": 500000
+      "autoCompactWindow": 250000
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "medium"
     }
   },
   "tui": "default",
   "preferredNotifChannel": "auto",
   "remoteControlAtStartup": true,
+  "skipWorkflowUsageWarning": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
