@@ -1,0 +1,64 @@
+#!/bin/bash
+# Tests for the orchestration rules of the creative-loop skill (ADR 0005): context contract, first frame
+# per profile, shot per direction, Fable escalation, parallel worktrees, log fields, no game rules in
+# the experiment profile, and --attempts in any repo. Hermetic.
+
+REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SKILL_DIR="$REPO_ROOT/skills/orchestration/creative-loop"
+SKILL="$SKILL_DIR/SKILL.md"
+REFS="$SKILL_DIR/references"
+PLAN="$SKILL_DIR/scripts/plan-attempts.sh"
+. "$(dirname "$0")/lib.sh"
+
+work=$(cd "$(mktemp -d)" && pwd -P)
+trap 'rm -rf "$work"' EXIT
+
+assert_text() { # <name> <pattern> [file]
+  if grep -qiE -- "$2" "${3:-$SKILL}"; then pass "$1"; else fail "$1" "missing: $2 in ${3:-$SKILL}"; fi
+}
+
+assert_text "skill links the builders reference" 'references/builders.md'
+assert_text "skill hands a direction to a fresh builder" 'fresh builder'
+assert_text "context contract lists what a builder gets" 'direction.*brief.*art direction.*adapter.*last hand-back' "$REFS/builders.md"
+assert_text "hand-back is at most 15 lines" 'at most 15 lines' "$REFS/builders.md"
+assert_text "orchestrator never reads a transcript" 'never reads a builder.s transcript' "$REFS/builders.md"
+assert_text "orchestrator looks at every shot" 'look at every shot|Open every shot path' "$REFS/builders.md"
+assert_text "first direction is a running scene with the hero" 'running scene with the hero subject on screen'
+assert_text "first frame within about 15 minutes" 'about 15 minutes' "$REFS/builders.md"
+assert_text "every direction ends in a shot" 'every later direction ends in a new shot'
+assert_text "a direction without a shot is not done" 'no shot, no tick'
+for profile in game experiment site; do
+  assert_text "$profile profile has a first-direction rule" '^## First direction' "$REFS/profile-$profile.md"
+  assert_text "$profile first direction is shot within 15 minutes" 'about 15 minutes' "$REFS/profile-$profile.md"
+done
+assert_text "experiment first frame is the hero visual moving" 'hero visual.*moving' "$REFS/profile-experiment.md"
+assert_text "hard directions go to a Fable builder" '\[hard\].*Fable builder' "$REFS/builders.md"
+assert_text "failed twice goes to a Fable builder" 'failed twice.*Fable builder|Fable builder.*failed twice' "$SKILL"
+assert_text "the log says a Fable builder was used" 'model fable.*why|log line says so' "$REFS/builders.md"
+assert_text "parallel builders each get a worktree" 'One worktree and branch per parallel builder' "$REFS/builders.md"
+assert_text "a single-file piece is always serial" 'single file.*always serial' "$REFS/builders.md"
+assert_text "parallel directions are merged by the merger" 'merger. agent' "$REFS/builders.md"
+assert_text "serial is the default" 'one builder at a time' "$REFS/builders.md"
+assert_text "log format records builder and model" 'builder <name> model <model>' "$REFS/loop-log.md"
+assert_text "log format records the hand-back" 'hand-back <one line>' "$REFS/loop-log.md"
+assert_text "cycle line in the skill carries builder fields" 'builder <name> model <model>; hand-back'
+
+# No game-only rule in the experiment profile
+if grep -qE 'game-feel|game-design|HUD|Reviewing a build|gameplay event' "$REFS/profile-experiment.md"; then
+  fail "experiment profile has no game rule" "$(grep -nE 'game-feel|game-design|HUD|Reviewing a build|gameplay event' "$REFS/profile-experiment.md")"
+else pass "experiment profile has no game rule"; fi
+if grep -qE 'game-feel|game-design|HUD|Reviewing a build' "$REFS/builders.md"; then fail "builders reference has no game rule"; else pass "builders reference has no game rule"; fi
+
+# --attempts works in any repo through the adapter
+assert_text "attempts mode is not lab only" 'any repo through its adapter' "$SKILL"
+if grep -qi 'lab only' "$SKILL"; then fail "attempts mode drops lab only"; else pass "attempts mode drops lab only"; fi
+assert_text "attempts mode uses the adapter's record" "adapter's .record." "$REFS/attempts.md"
+repo="$work/site"
+mkdir -p "$repo"
+git -C "$repo" init -q -b main
+git -C "$repo" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+plan=$("$PLAN" --repo "$repo" --app world --attempts 2 --run-id r1 2>&1) && pass "plan-attempts takes --repo" || fail "plan-attempts takes --repo" "$plan"
+echo "$plan" | grep -qx "attempt a branch=loop/world-r1-a worktree=$work/site-world-r1-a" && pass "plan names a worktree beside the repo" || fail "plan names a worktree beside the repo" "$plan"
+"$PLAN" --lab "$repo" --app world --attempts 1 --run-id r1 >/dev/null 2>&1 && pass "--lab still accepted" || fail "--lab still accepted"
+
+[ "$failures" -eq 0 ] || exit 1

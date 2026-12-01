@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Writes a one-page BRIEF.md for a game or animated experiment before any code, with promise, pillars, loop or treatment, screens, Not this list, done condition, cut list, a feature list with a check per feature, demo mode, look direction and an ordered next-directions list. Use when starting a game or creative experiment, when scope is unclear, when asked for a brief, GDD, treatment, pillars, cut list or feature list, or when agents keep drifting to default looks.
+description: Writes a one-page BRIEF.md for a game or animated experiment before any code, with promise, pillars, loop or treatment, screens, Not this list, done condition, cut list, a feature list with a check per feature, demo mode, look direction and a run contract (AFK or HITL directions, stack, priorities, review views, target, run rules). Use when starting a game or creative experiment, when scope is unclear, when asked for a brief, GDD, treatment, pillars, cut list or feature list, or when agents keep drifting to default looks.
 metadata:
   scope: personal
   uses: game-design
@@ -8,12 +8,12 @@ metadata:
 
 # Brief
 
-One page that tells every agent what to build, what not to build and how to know it is done. Engine-neutral: no engine, library or API names.
+One page that tells every agent what to build, what not to build and how to know it is done. Engine-neutral except the stack line of the run contract.
 
 ## Steps
 
 1. **Read the input.** Take the idea or an approved `PITCH.md` as given; read any existing `BRIEF.md` or `AGENTS.md` in the target folder and extend it. Infer the mode: game (has failure and a loop) or experiment (a feeling and a response to input). Ask only what you cannot infer: who plays or watches, on what device, for how long, with or without sound. Done when you can state the idea in two sentences.
-2. **Write the brief.** Use [references/brief-template.md](references/brief-template.md) and save `BRIEF.md` in the app's folder. Every section gets content; a section you cannot fill becomes a question to the user, and a section that does not apply to the mode says `n/a`. Done when no placeholder text remains and it fits one page.
+2. **Write the brief.** Use [references/brief-template.md](references/brief-template.md) and save `BRIEF.md` in the app's folder. Every section gets content; a section you cannot fill becomes a question to the user, and a section that does not apply to the mode says `n/a`. Done when no placeholder text remains and it fits one page (at most 90 lines).
 3. **Check the testable parts.**
    - Pillars: three at most, each checkable against a decision.
    - Loop (games): one line naming what the player does, what the game answers and why they do it again, plus a goal at each of three time scales (`game-design` `references/loop.md` rules 1 and 3).
@@ -23,7 +23,11 @@ One page that tells every agent what to build, what not to build and how to know
    - Cut list: ordered, first cut first.
    - Feature list: every promised feature has a check, written as a lab `pnpm check <app>` line or a sentence a scripted run can assert from a fresh start, and names the screen it is shown on and what it displaces there. A feature with no check is not a feature yet; one that only adds to a full screen is cut or moved.
    - Demo mode: what the app does with no input, so a recorder sees a full loop.
-   - Next directions: a plain ordered markdown list (`1. ...`), one direction per line, most valuable first, no nested bullets. A loop reads this list line by line.
+   - Run contract (last section of the template): ask for it unless the input already has priorities, constraints, a target, content and a done condition; then keep its sections and fill only the missing ones.
+     - Next directions: a plain ordered list (`1. [AFK] ...`), one per line, most valuable first, no nested bullets, each `[AFK]` (the run completes it alone) or `[HITL]` (the user's eye decides it), because a loop reads it line by line.
+     - Stack: a decision with a recommended answer and one reason, chosen from what the piece needs (2D or 3D, DOM or canvas, size, assets). Nothing defaults to three.js; plain DOM and CSS or canvas 2D are valid. The adapter's `stack` field holds the reference it names (for example `three-webgpu`).
+     - Target: frame budget plus draw calls, triangles and texture memory ceilings; `n/a` for the last three when the piece has no 3D.
+     - Priorities at most three, review views at most six, run rules as the template says.
    Done when each item passes.
 4. **Hand over.** Show the promise, Not this, cut list and feature list first and ask for approval or changes. Do not start building. Done when the user has approved or listed changes; then rewrite the sections they touch.
 

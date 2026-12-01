@@ -1,6 +1,6 @@
 # Brief template
 
-Save as `BRIEF.md`. One page, engine-neutral.
+Save as `BRIEF.md`. One page: at most 90 lines, a test asserts it. Engine-neutral except the one `Stack` line in the run contract.
 
 ```markdown
 # <Working title>
@@ -47,8 +47,33 @@ Save as `BRIEF.md`. One page, engine-neutral.
 Optional named looks, one line each, starting one marked:
 - <look name>: <one line> (start here)
 
-## Next directions
-1. <most valuable direction>
+## Run contract
+Approved once, before the first direction. After that nothing is asked unless the contract says so.
+
+### Next directions
+1. [AFK] <most valuable direction; the run completes it alone>
+2. [HITL] <a direction the user's eye decides: a look, a feel, a taste call>
+3. [AFK] <next>
+
+### Rules of the piece
+- Stack: <one choice with a recommended answer and a reason, from what the piece needs; no default>
+- Assets: <procedural only, or the allowed sources and licenses>
+- Out of scope: <what the run must not add>
+
+### Priorities
+1. <most important; wins a conflict>
 2. <next>
-3. <next>
+3. <next, at most three>
+
+### Review views
+- <six fixed poses or screens, each named; shot the same way every review>
+
+### Target
+- Frame budget: <average and worst frame time, on a named device, at a named size>
+- Draw calls: <ceiling> · Triangles: <ceiling> · Texture memory: <ceiling>
+
+### Run rules
+- Time ceiling: <budget>
+- Check-in: gates | never | each (`--ask`; unattended runs take `never`)
+- Never: <what the run may not do: merge, push, spend money, add paid assets>
 ```

@@ -2,6 +2,10 @@
 
 Used when the adapter's `profile` is `game` (lab: an app under `apps/games/`). It adds the game rules to steps 5, 7 and 8 of the skill.
 
+## First direction
+
+A running scene with the player and the core object or enemy on screen, in motion, from the game's own start (no menu in the shot), shot within about 15 minutes. `?demo=1` is fine when it reaches play faster. Not a title screen or a blank arena.
+
 ## Each direction
 
 - When a direction adds a gameplay event, give it a sound and feedback the `game-feel` way.

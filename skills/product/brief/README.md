@@ -7,8 +7,8 @@ Writes a one-page brief for a game or experiment before any code.
 | Phase | Output |
 | ----- | ------ |
 | Read | Mode and the idea in two sentences |
-| Write | `BRIEF.md`: promise, pillars, loop or treatment, controls, Not this, done condition, cut list, features with checks, demo mode, look, next directions |
-| Check | Testable pillars, Not this, done condition, a check per feature, an ordered next-directions list |
+| Write | `BRIEF.md`: promise, pillars, loop or treatment, controls, Not this, done condition, cut list, features with checks, demo mode, look, run contract (AFK or HITL directions, stack, priorities, review views, target, run rules) |
+| Check | Testable pillars, Not this, done condition, a check per feature, a run contract the user approves once |
 | Hand over | User approval before building |
 
 ## Usage
@@ -26,4 +26,5 @@ What should I cut from this game idea?
 ## FAQ
 
 - Does it write an art bible or engine doc? No; the brief holds only the look direction.
-- What reads the next-directions list? A loop can take it as its direction queue.
+- What reads the contract? A loop takes the Next directions list as its queue and the rest as its rules.
+- Does it pick three.js? No; the stack is a decision with a recommended answer.
