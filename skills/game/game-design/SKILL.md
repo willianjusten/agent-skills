@@ -43,4 +43,11 @@ When asked to review a build or a cycle without a named topic, check in this ord
 5. loop, when the session ends early or replay is in question
 6. accessibility, before a release
 
+Four checks no rules file carries, each visible in one shot:
+
+- Every item a panel shows (a weapon badge, a shop card, an owned item) has its own icon drawn from its art, never a letter, and two different items never share one glyph.
+- Power is earned: avoiding comes first and smashing is the reward, so nothing breaks before the player has charged up to it.
+- Every verb the game has comes up in normal play within the first minute.
+- Overlays that belong to the play field (damage numbers, callouts) stay in the play field, hide behind menus and fan out when hits land together instead of stacking in one column.
+
 Report each miss as: rule file and number, what you saw, the fix.

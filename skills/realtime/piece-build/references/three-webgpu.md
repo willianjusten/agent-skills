@@ -19,6 +19,10 @@ Stack reference for `piece-build` when the adapter's `stack` is `three-webgpu`. 
 ## Perf habits
 
 - The brief's budget is the gate. Measure with the browser performance panel or the frame time the `shot` run reports, not a second frame counter.
+- Steady comes before rich: a steady frame rate wins over detail, and anything expensive is built or compiled up front or spread over frames, never in one frame mid-flight.
+- A capable machine never gets worse: revert a change that looks worse or runs slower on a fast machine, and add no quality rule driven by measured frame time (a false trigger steps a capable machine down for the whole visit).
+- Spend geometry, not shaders: triangles are cheap detail, a new material is a new pipeline. Count pipelines before and after any material change.
+- Keep a list of ideas tried and rejected with the measurement, so the next run does not retry them.
 - Reuse geometries and materials, instance repeated meshes, allocate nothing per frame, load heavy modules on demand.
 
 ## Upstream skills

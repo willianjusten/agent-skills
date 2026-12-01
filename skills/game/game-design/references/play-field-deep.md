@@ -18,7 +18,7 @@ Read after [play-field.md](play-field.md) when a rule doesn't settle the case. S
 Housemarque's Returnal UX puts critical information at the player's focus point and everything else at the edges, and aims to remove every distraction from second-to-second play [6]. Riot keeps a fixed layer order: background, characters, effects, UI [1]. "Never covered" is the strict form of that.
 
 - Good: explosion bloom and particles render behind the avatar layer; the avatar keeps a hard rim.
-- Bad: a centred "WAVE 3" banner sits over the spawn point for two seconds (the orbit-arena miss).
+- Bad: a centred "WAVE 3" banner sits over the spawn point for two seconds (a past miss).
 - Mechanical check: project the avatar's screen rect plus 20 px. Fail any frame where a HUD or banner element intersects it, or an effect above 0.3 alpha overlaps it and draws above it. Re-run on a frame with the strongest effect forced on (debug key).
 
 ## 2 Danger reads at a glance

@@ -24,7 +24,7 @@ NN/g says labels should tell users what happens after they act [1]. For confirma
 
 ## 2 Numbers over adjectives
 
-NN/g finds specific progress information (counts, percent) better than vague feedback, and step counts like "3 of 50" let users judge what remains [3]. Its 1997 web study found concrete, objective writing beat promotional text [4]. Both are web evidence; no game source was found for HUD copy, so the rule is an inference. The orbit-arena miss: "Almost there!" told the player nothing; "4 left, next at wave 5" gives distance and goal [house].
+NN/g finds specific progress information (counts, percent) better than vague feedback, and step counts like "3 of 50" let users judge what remains [3]. Its 1997 web study found concrete, objective writing beat promotional text [4]. Both are web evidence; no game source was found for HUD copy, so the rule is an inference. A past miss: "Almost there!" told the player nothing; "4 left, next at wave 5" gives distance and goal [house].
 
 - Good: "Wave 4 of 10. 6 enemies left."
 - Bad: "Keep going, you're nearly there!"
