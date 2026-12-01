@@ -1,6 +1,6 @@
 # The thin loop
 
-Status: accepted. Builds on [0001](0001-leaf-and-orchestrator-skills.md): the leaf and orchestrator rule stays.
+Status: accepted, amended. Point 1 is replaced by [0005](0005-orchestrator-and-role-agents.md) (the session stays the visible orchestrator, builders are fresh subagents) and point 3 by [0006](0006-blind-reviewer-and-done-rule.md) (a blind reviewer reports defects, taste stays the user's). Points 2, 4 and 5 stand. Builds on [0001](0001-leaf-and-orchestrator-skills.md).
 
 ## Context
 
