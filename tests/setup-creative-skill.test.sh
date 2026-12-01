@@ -1,13 +1,13 @@
 #!/bin/bash
-# Tests for the setup-creative-loop skill: shape, the steps that keep a setup honest, and the bundled
+# Tests for the setup-creative skill: shape, the steps that keep a setup honest, and the bundled
 # scripts' URL and file-name helpers (hermetic: no browser, no Playwright).
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SKILL_DIR="$REPO_ROOT/skills/orchestration/setup-creative-loop"
+SKILL_DIR="$REPO_ROOT/skills/orchestration/setup-creative"
 SKILL="$SKILL_DIR/SKILL.md"
 . "$(dirname "$0")/lib.sh"
 
-[ "$(field "$SKILL" name)" = setup-creative-loop ] && pass "name is setup-creative-loop" || fail "name is setup-creative-loop"
+[ "$(field "$SKILL" name)" = setup-creative ] && pass "name is setup-creative" || fail "name is setup-creative"
 [ "$(field "$SKILL" disable-model-invocation)" = true ] && pass "run by name only" || fail "run by name only"
 [ "$(meta "$SKILL" uses)" = creative-loop ] && pass "uses creative-loop" || fail "uses creative-loop" "$(meta "$SKILL" uses)"
 [ -f "$SKILL_DIR/README.md" ] && pass "has a README" || fail "has a README"
@@ -16,12 +16,13 @@ assert_text() { # <name> <pattern> [file]
   if grep -qiE -- "$2" "${3:-$SKILL}"; then pass "$1"; else fail "$1" "missing: $2"; fi
 }
 assert_text "the lab needs no setup" 'named .lab., say the loop uses its built-in lab adapter and stop'
-assert_text "writes the adapter file" '\.claude/creative-loop\.json'
+assert_text "reads the old adapter name too" 'creative-loop\.json'
+assert_text "writes the adapter file" '\.claude/creative\.json'
 assert_text "follows the loop's adapter reference" 'creative-loop. .references/adapter.md'
 assert_text "nothing committed" 'nothing committed'
 assert_text "asks before adding a dependency" 'ask first'
 assert_text "dry-runs every command" 'Every command runs once'
-assert_text "unignores the adapter when .claude/ is ignored" '!/\.claude/creative-loop\.json'
+assert_text "unignores the adapter when .claude/ is ignored" '!/\.claude/creative\.json'
 assert_text "copies the bundled scripts into the repo" 'scripts/creative-loop/'
 
 for script in shot record; do

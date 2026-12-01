@@ -40,14 +40,14 @@ The run branch with the piece and `LOOP.md`, and the adapter's `out` folder (lab
 
 ## Requirements
 
-The lab monorepo, or a repo set up with `/setup-creative-loop`; the Stop hook installed by `./install.sh`; `jq`; `gh` for a GitHub directions source; and the `ideation`, `brief`, `three-build`, `game-feel`, `game-design` and `ui-polish` skills.
+The lab monorepo, or a repo set up with `/setup-creative`; the Stop hook installed by `./install.sh`; `jq`; `gh` for a GitHub directions source; and the `ideation`, `brief`, `three-build`, `game-feel`, `game-design` and `ui-polish` skills.
 
 ## FAQ
 
 - Does overnight merge or push? Never; it also never deploys, deletes branches or spends money.
 - What if nobody answers? Defaults are taken and logged under Notes.
 - Where do I steer a running loop? Add a line under `## Notes` in `LOOP.md`.
-- Does it work outside the lab? Yes, after `/setup-creative-loop` writes `.claude/creative-loop.json` for the repo.
+- Does it work outside the lab? Yes, after `/setup-creative` writes `.claude/creative.json` for the repo.
 - Do game rules apply to a site? No, only the game profile loads them.
 - Does it touch tickets? It sets met `.scratch/` tickets to `done` and closes met GitHub issues at hand-off, with a comment; nothing else.
 - Does it run several attempts? In the lab, with `--attempts 2` or `3`: one worktree and subagent per attempt, a stacked video, and you pick.

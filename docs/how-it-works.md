@@ -111,7 +111,7 @@ Once the hook lets the agent stop, it follows `references/hand-off.md` of the sk
 
 ## Outside the lab
 
-Run `/setup-creative-loop` once in the repo. It writes `.claude/creative-loop.json`, the adapter that names the repo's `shot`, `check`, `verify` and `record` commands, its profile (`game`, `experiment` or `site`) and its default directions source, and adds any shot or record script the repo lacks. Then `/creative-loop <brief path>` works there: on a branch other than the default it runs in place, the hook and the log work unchanged, and attempts mode stays lab-only. Format: [adapter.md](../skills/orchestration/creative-loop/references/adapter.md).
+Run `/setup-creative` once in the repo. It writes `.claude/creative.json`, the adapter that names the repo's `shot`, `check`, `verify` and `record` commands, its profile (`game`, `experiment` or `site`) and its default directions source, and adds any shot or record script the repo lacks. Then `/creative-loop <brief path>` works there: on a branch other than the default it runs in place, the hook and the log work unchanged, and attempts mode stays lab-only. Format: [adapter.md](../skills/orchestration/creative-loop/references/adapter.md).
 
 ## Naming siblings
 

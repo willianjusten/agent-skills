@@ -1,10 +1,10 @@
 ---
 name: creative-loop
-description: Runs one game, experiment or site piece from a pitch or brief to a checked, recorded build in the user's own session, in the lab or any repo set up with /setup-creative-loop, with a time or cycle budget, in review or overnight mode. Run by name as /creative-loop.
+description: Runs one game, experiment or site piece from a pitch or brief to a checked, recorded build in the user's own session, in the lab or any repo set up with /setup-creative, with a time or cycle budget, in review or overnight mode. Run by name as /creative-loop.
 disable-model-invocation: true
 metadata:
   scope: personal
-  uses: ideation brief three-build game-feel game-design ui-polish setup-creative-loop
+  uses: ideation brief three-build game-feel game-design ui-polish setup-creative
 ---
 
 # Creative Loop

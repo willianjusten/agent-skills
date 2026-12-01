@@ -8,7 +8,7 @@ Prepares a repo once so `/creative-loop` can run in it.
 flowchart LR
   A[Read the repo] --> B[Ask profile, brief, directions, pages]
   B --> C[Map check, verify, dev; add shot and record scripts]
-  C --> D[Write .claude/creative-loop.json]
+  C --> D[Write .claude/creative.json]
   D --> E[Dry-run every command]
   E --> F[Report]
 ```
@@ -16,13 +16,13 @@ flowchart LR
 ## Usage
 
 ```text
-/setup-creative-loop
+/setup-creative
 Set this repo up for the creative loop
 ```
 
 ## Output
 
-- `.claude/creative-loop.json`, the adapter the loop reads.
+- `.claude/creative.json`, the adapter the loop reads.
 - `scripts/creative-loop/shot.mjs` and `record.mjs` when the repo has no screenshot or record tool of its own.
 - The adapter's output folder added to `.gitignore`. Nothing is committed.
 

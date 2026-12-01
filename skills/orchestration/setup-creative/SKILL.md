@@ -1,6 +1,6 @@
 ---
-name: setup-creative-loop
-description: Prepares a repo for /creative-loop once. It writes the adapter .claude/creative-loop.json with the repo's shot, check, verify and record commands, its profile and its directions source, adds the shot and record scripts it lacks, and dry-runs every command. Run by name as /setup-creative-loop.
+name: setup-creative
+description: Prepares a repo for /creative-loop once. It writes the adapter .claude/creative.json with the repo's shot, check, verify and record commands, its profile and its directions source, adds the shot and record scripts it lacks, and dry-runs every command. Run by name as /setup-creative.
 disable-model-invocation: true
 metadata:
   scope: personal
@@ -30,7 +30,7 @@ Progress:
 - [ ] 7 Report
 ```
 
-**1. Lab or existing adapter.** If the root `package.json` is named `lab`, say the loop uses its built-in lab adapter and stop. If `.claude/creative-loop.json` exists, show it, ask what to change, and continue from step 4 with only those fields. Done when you know whether to write a new adapter.
+**1. Lab or existing adapter.** If the root `package.json` is named `lab`, say the loop uses its built-in lab adapter and stop. If `.claude/creative.json` exists, or only the old `.claude/creative-loop.json` does, show it, ask what to change, and continue from step 4 with only those fields; an old file is rewritten as `.claude/creative.json` in step 5 and the old one is removed. Done when you know whether to write a new adapter.
 
 **2. Read the repo.** Collect what step 3 and 4 need, from files, not guesses: the package scripts (or Makefile or task runner), `CLAUDE.md` or `AGENTS.md` conventions, the issue tracker the repo uses (its agent docs, for example `docs/agents/issue-tracker.md`), every `BRIEF.md` (`git ls-files '*BRIEF.md'`), the dev command, its port and whether a server already answers there, a ready signal the page sets (a `data-*` attribute or element that appears when it has loaded), any screenshot, e2e or visual-check script, and whether `playwright` is a dependency. Details per field: [references/mapping.md](references/mapping.md). Done when each adapter field has a candidate or is marked missing.
 
@@ -38,7 +38,7 @@ Progress:
 
 **4. Map commands and add scripts.** Fill `check`, `checkSlow`, `verify`, `install` and `dev` from the repo's scripts as [references/mapping.md](references/mapping.md) says. For `shot` and `record`, use the repo's own tool if it has one; else copy `scripts/shot.mjs` and `scripts/record.mjs` from this skill into the repo's `scripts/creative-loop/` and build the commands from the answers (flags are in each script's header). Done when every required field has a command.
 
-**5. Write the adapter.** `.claude/creative-loop.json`, fields as `creative-loop` `references/adapter.md` lists them, `scaffold` `null` unless the repo creates pieces from a template. Add the `out` folder to `.gitignore`. If `git check-ignore .claude/creative-loop.json` matches (many repos ignore `.claude/`), turn that rule into `/.claude/*` plus `!/.claude/creative-loop.json`, so the adapter can be committed and every worktree has it. Done when `jq . .claude/creative-loop.json` parses and git does not ignore it.
+**5. Write the adapter.** `.claude/creative.json`, fields as `creative-loop` `references/adapter.md` lists them, `scaffold` `null` unless the repo creates pieces from a template; add `stack`, `assets`, `assetManifest` and `credits` only when the repo already has them. Add the `out` folder to `.gitignore`. If `git check-ignore .claude/creative.json` matches (many repos ignore `.claude/`), turn that rule into `/.claude/*` plus `!/.claude/creative.json`, so the adapter can be committed and every worktree has it. Done when `jq . .claude/creative.json` parses and git does not ignore it.
 
 **6. Dry run.** Reuse the running dev server or start `dev` in the background. Fill the placeholders as the loop would and run, in order: `check`, `shot` (open two of the images and look at them), `checkSlow`, `record` (open the contact sheet), `verify`. A command that errors because of the adapter is fixed in it, and you go back to step 5. A command that runs but reports the repo's own failures stays as it is: report them. Done when each command ran and you have its result.
 
