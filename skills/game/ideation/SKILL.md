@@ -24,13 +24,14 @@ Strengthen the idea before anyone specifies it. The output is one page, `PITCH.m
 
    Done when each method's output is noted for the pitch.
 5. **Experiment mode:** run the rounds in [references/experiment-mode.md](references/experiment-mode.md). Skip the game-only rounds and any round the idea already settles. If the user asked for alternative concepts, the directions round is where they go (two or three, one picked).
-6. **Write the pitch.** Use [references/pitch-template.md](references/pitch-template.md) and save `PITCH.md` in the target folder. Sections that do not apply to the mode are written as `n/a`. Done when no placeholder text remains (except the empty "Approved by" line) and it fits one page.
-7. **Hand over.** Show the pitch and ask for approval or changes. Do not write a brief or code. State that the pitch is ready to be turned into a brief if a brief skill is installed. Done when the user has approved; then fill the `Approved by` line with their name and the date (only the user's own approval counts, never an assumed one). If they list changes, return to the step the change touches and rewrite the pitch.
+6. **Agree the directions and rules.** Run [references/contract-round.md](references/contract-round.md): the ordered directions each labelled AFK or HITL, the stack with a recommendation, the priorities and the check-in policy. Skip it, and say so in one line, when the idea is already a structured prompt with these. Done when the agreed answers are noted for the pitch.
+7. **Write the pitch.** Use [references/pitch-template.md](references/pitch-template.md) and save `PITCH.md` in the target folder. Sections that do not apply to the mode are written as `n/a`. Done when no placeholder text remains (except the empty "Approved by" line) and it fits one page.
+8. **Hand over.** Show the pitch and ask for approval or changes. Do not write a brief or code. State that the pitch is ready to be turned into a brief if a brief skill is installed. Done when the user has approved; then fill the `Approved by` line with their name and the date (only the user's own approval counts, never an assumed one). If they list changes, return to the step the change touches and rewrite the pitch.
 
 ## Rules
 
 - Both modes need a "Not this" list of at least five items and at most three open questions.
-- No engine, library or API names in the pitch.
+- No engine, library or API names in the pitch, except the one `Stack` line of the agreed rules.
 - Options differ on a real axis, not on theme. Offer divergence before depth: never deepen the first idea that was said.
 - A toy-first prototype is throwaway and has no goal, score or UI.
 - Record rejected concepts in one line each in the pitch, so they are not re-proposed.

@@ -5,7 +5,7 @@ Terms used across the skills and harness in this repo.
 - **Uses**: the `metadata.uses` list of siblings a skill or agent names. Any skill may name a sibling it lists; `install.sh check` verifies each one is installed where the namer can see it. See `docs/adr/0003-skills-name-siblings-through-uses.md`.
 - **Orchestrator**: a skill in `skills/orchestration/` (or an agent in `agents/`) whose main job is running other skills, such as `creative-loop`.
 - **Pitch**: the one-page concept that ends ideation and that Will approves.
-- **Brief**: the one-page `BRIEF.md` written from the pitch: promise, Not this, features with checks, demo mode and the ordered Next directions list.
+- **Brief**: the one-page `BRIEF.md` written from the pitch: promise, Not this, features with checks, demo mode and the run contract (directions, rules, priorities, review views, target, run rules).
 - **Loop**: one `/creative-loop` run on one app, from a pitch or brief to a checked, recorded build, on its own branch and in the user's session. See `docs/adr/0002-thin-loop.md`.
 - **Inner loop**: edit, shot, look, check, commit. Takes minutes and ends with one `## Cycles` line.
 - **Outer loop**: the Stop hook. Each time the agent tries to stop before the run is finished, it hands back the next direction or a review cycle. The run is finished after two dry reviews in a row with every direction checked, or when the budget is spent.

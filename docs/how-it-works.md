@@ -25,7 +25,7 @@ flowchart TD
 | Step | Who runs it | Output |
 | ---- | ----------- | ------ |
 | Ideation | the `ideation` skill, with you | `PITCH.md` with your `Approved by` line |
-| Brief | the `brief` skill, with you | `BRIEF.md`: promise, pillars, Not this, features with checks, demo mode, Next directions |
+| Brief | the `brief` skill, with you | `BRIEF.md`: promise, pillars, Not this, features with checks, demo mode, run contract |
 | Scaffold | `/creative-loop` | a run branch and worktree, an app from `pnpm create-app`; outside the lab, the existing piece on its branch |
 | Inner loop | the agent | one commit and one `## Cycles` line per green direction |
 | Outer loop | the Stop hook | the next direction, or a review cycle, each time the agent tries to stop early |
@@ -44,7 +44,7 @@ The skill interviews you in numbered rounds, each with a recommended answer, and
 
 ## 2. Brief
 
-The `brief` skill turns the pitch into a one-page `BRIEF.md` and shows you the promise, the Not this list, the cut list and the feature list for approval. Every feature has a check a script or a screenshot can confirm. The brief ends with a numbered Next directions list, most valuable first; the loop reads it line by line.
+The `brief` skill turns the pitch into a one-page `BRIEF.md` and shows you the promise, the Not this list, the cut list and the feature list for approval. Every feature has a check a script or a screenshot can confirm. The brief ends with a run contract: the Next directions list (each `[AFK]` or `[HITL]`, most valuable first, read by the loop line by line), the rules of the piece with the stack, up to three priorities, review views, the target and the run rules.
 
 ## 3. Scaffold
 
