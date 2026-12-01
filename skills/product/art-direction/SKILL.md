@@ -7,15 +7,15 @@ metadata:
 
 # Art direction
 
-One page that fixes the look, so every builder follows it and a blind reviewer can check it. It reads the pitch or idea and the user's answers only: there is no taste file, so preferences that hold across pieces live in the skills, not here.
+One page that fixes the look, so every builder follows it and a blind reviewer can check it. It reads the pitch or idea and the user's answers only: there is no taste file, so preferences that hold across pieces live in the standing looks, not here.
 
 ## Steps
 
 1. **Read the input.** Take an approved `PITCH.md` or the idea as given; read an existing `ART.md` and extend it. Note the subject, the mood in words, the viewer's device and whether the piece is 3D, 2D or DOM. Done when you can name the hero subject and the mood.
-2. **Propose, then ask once.** Draft every section from the pitch with a recommended answer, and ask the user only for what the pitch cannot settle: the mood reference, a color they insist on, the share of the frame the hero fills. Unattended, take every recommended answer and say so in the hand-over. Done when each section has an answer.
+2. **Propose, then ask once.** Draft every section from the pitch with a recommended answer, and ask the user only for what the pitch cannot settle: the mood reference, a color they insist on, the share of the frame the hero fills. Start from [references/standing-looks.md](references/standing-looks.md), the looks the user holds across pieces. Unattended, take every recommended answer and say so in the hand-over. Done when each section has an answer.
 3. **Write `ART.md`.** Use [references/art-template.md](references/art-template.md); save it next to `BRIEF.md` (or where the brief will go). Done when no placeholder text remains and it fits one page (at most 90 lines).
 4. **Solve the camera.** Take the subject's real height in scene units, the field of view and the share of the frame it should fill, and compute the distance with the template's formula. Write the number, not "close enough". Done when the Camera section holds a solved distance or view height.
-5. **Write the criteria.** Each criterion is `C<n> | <view> | <rule>`, at most 12, each tied to one section and checkable in a single render with no taste verdict. Done when every section above has at least one criterion and none says "looks good".
+5. **Write the criteria.** Each criterion is `C<n> | <view> | <rule>`, at most 12, each tied to one section and checkable in a single render with no taste verdict. Light and dark separation and contact shade each get a criterion in every piece with a visible subject. Done when every section above has at least one criterion and none says "looks good".
 6. **Hand over.** Show the palette, the camera line and the criteria and ask for approval or changes; then rewrite what they touch. Do not start building.
 
 ## Rules
