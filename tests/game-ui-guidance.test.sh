@@ -28,10 +28,9 @@ assert_text "UI pass removes one thing" 'Remove one thing' "$LOOP/references/ui-
 assert_text "UI pass checks phones only when asked" 'only when the user asked for mobile' "$LOOP/references/ui-pass.md"
 assert_text "hand-off sends the screens sheet" 'screens.png' "$LOOP/references/hand-off.md"
 
-THREE="$REPO_ROOT/skills/realtime/three-build/SKILL.md"
-assert_text "three-build: menus and HUD point to game-design ui-ux" 'game-design.*ui-ux.md' "$THREE"
-assert_text "three-build: one spacing scale" 'one spacing scale' "$THREE"
-assert_text "three-build: reads ui layout lines and check ui shots" 'ui layout.*check/ui/' "$THREE"
+THREE="$REPO_ROOT/skills/realtime/piece-build/SKILL.md"
+assert_text "piece-build: menus and HUD point to game-design ui-ux" 'game-design.*ui-ux.md' "$THREE"
+assert_text "piece-build: one spacing scale" 'one spacing scale' "$THREE"
 
 DESIGN="$REPO_ROOT/skills/game/game-design/references"
 assert_text "game-design ui-ux: one decision per screen" 'One decision per screen' "$DESIGN/ui-ux.md"

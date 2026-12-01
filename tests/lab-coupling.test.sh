@@ -25,8 +25,6 @@ skills/realtime/asset-pipeline/README.md
 skills/realtime/asset-pipeline/SKILL.md
 skills/realtime/asset-pipeline/references/scripts.md
 skills/realtime/asset-pipeline/references/sources.md
-skills/realtime/three-build/README.md
-skills/realtime/three-build/SKILL.md
 skills/realtime/three-tsl/SKILL.md
 "
 

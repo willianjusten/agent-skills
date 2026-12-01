@@ -12,7 +12,7 @@ scope_of() {
 
 has_machine_path() { grep -rEn '/Users/[a-z]|/home/[a-z]' "$@"; }
 
-for skill in three-build three-tsl asset-pipeline; do
+for skill in piece-build three-tsl asset-pipeline; do
   file="$REALTIME/$skill/SKILL.md"
   if [ ! -f "$file" ]; then
     fail "$skill exists under skills/realtime"
