@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Cost report for Claude Code sessions, read from their transcripts.
+
+Usage:
+  scripts/cost-report --session <id|path> [--session ...] [--json]
+  scripts/cost-report --since 2026-12-01T10:00:00Z [--until ...] [--project <dir>] [--json]
+
+Transcripts live in <root>/<project>/<session>.jsonl, with subagent transcripts in
+<root>/<project>/<session>/subagents/*.jsonl and a <agent>.meta.json beside each.
+The root defaults to $CLAUDE_PROJECTS_DIR or ~/.claude/projects.
+
+Structure: one loader (load_run) turns transcripts into plain records, each report
+section is a pair of functions in SECTIONS (build -> dict, render -> lines), and
+main() joins them. To add a section, write build_x(run) and render_x(data) and add
+one SECTIONS entry; the JSON output gets the section under its key for free.
+Pricing is a list price table; cost gates nothing, so it is for reading only.
+"""
+import argparse
+import collections
+import datetime
+import glob
+import json
+import os
+import re
+import statistics
+import sys
+
+# USD per million tokens: (input, output, cache read). Cache writes cost 1.25x
+# input for the 5 minute tier and 2x for the 1 hour tier.
+PRICE = {
+    "opus": (4.0, 20.0, 0.20),
+    "fable": (8.0, 40.0, 0.20),
+    "sonnet": (2.0, 10.0, 0.10),
+    "haiku": (0.10, 0.50, 0.01),
+}
+LONGEST_WAITS = 8
+SHOT_PATTERN = re.compile(r"\b(shot|shoot|screenshot|playwright)\b|lab:shot|loop:shot")
+
+# Anything key-shaped is replaced before it reaches the output.
+REDACTIONS = [
+    re.compile(r"sk-[A-Za-z0-9_\-]{16,}"),
+    re.compile(r"(?:ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{20,}"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"xox[abprs]-[A-Za-z0-9\-]{10,}"),
+    re.compile(r"AIza[0-9A-Za-z_\-]{30,}"),
+    re.compile(r"eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}(?:\.[A-Za-z0-9_\-]*)?"),
+    re.compile(r"(?i)bearer\s+[A-Za-z0-9._~+/\-]{16,}=*"),
+    re.compile(r"(?i)\b([A-Z0-9_]*(?:api[_-]?key|secret|token|passw(?:or)?d)[A-Z0-9_]*)\s*([=:])\s*\S+"),
+    re.compile(r"(?=[A-Za-z0-9_\-]*\d)(?=[A-Za-z0-9_\-]*[A-Za-z])[A-Za-z0-9_\-]{40,}"),
+]
+
+
+def redact(text):
+    text = str(text)
+    for pattern in REDACTIONS:
+        if pattern.groups == 2:
+            text = pattern.sub(r"\1\2[redacted]", text)
+        else:
+            text = pattern.sub("[redacted]", text)
+    return text
+
+
+def family(model):
+    lowered = (model or "").lower()
+    for name in PRICE:
+        if name in lowered:
+            return name
+    return None
+
+
+def call_cost(usage, model):
+    name = family(model)
+    if not name:
+        return 0.0
+    price_in, price_out, price_read = PRICE[name]
+    creation = usage.get("cache_creation") or {}
+    one_hour = creation.get("ephemeral_1h_input_tokens", 0) or 0
+    five_min = creation.get("ephemeral_5m_input_tokens", 0) or 0
+    total_creation = usage.get("cache_creation_input_tokens", 0) or 0
+    if one_hour + five_min < total_creation:
+        five_min += total_creation - one_hour - five_min
+    return (
+        (usage.get("input_tokens", 0) or 0) * price_in
+        + five_min * price_in * 1.25
+        + one_hour * price_in * 2
+        + (usage.get("cache_read_input_tokens", 0) or 0) * price_read
+        + (usage.get("output_tokens", 0) or 0) * price_out
+    ) / 1e6
+
+
+def parse_time(text):
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+
+
+def format_duration(seconds):
+    if seconds is None:
+        return "none"
+    seconds = int(round(seconds))
+    hours, rest = divmod(seconds, 3600)
+    minutes, secs = divmod(rest, 60)
+    if hours:
+        return f"{hours}h{minutes:02d}m{secs:02d}s"
+    if minutes:
+        return f"{minutes}m{secs:02d}s"
+    return f"{secs}s"
+
+
+def tool_label(name, tool_input):
+    detail = (
+        tool_input.get("command")
+        or tool_input.get("description")
+        or tool_input.get("file_path")
+        or tool_input.get("subagent_type")
+        or tool_input.get("action")
+        or ""
+    )
+    return redact(f"{name}: {' '.join(str(detail).split())[:100]}")
+
+
+def is_shot(name, tool_input):
+    if name == "Bash":
+        return bool(SHOT_PATTERN.search(tool_input.get("command") or ""))
+    return name.endswith("computer") and tool_input.get("action") == "screenshot"
+
+
+def read_transcript(path, role):
+    """Return (calls, tool_spans, shots) for one transcript file."""
+    messages = {}
+    pending = {}
+    spans = []
+    shots = []
+    for line in open(path, errors="replace"):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        stamp = parse_time(event["timestamp"]) if event.get("timestamp") else None
+        kind = event.get("type")
+        message = event.get("message") or {}
+        content = message.get("content")
+        if kind == "assistant":
+            if message.get("model") == "<synthetic>" or not message.get("id"):
+                continue
+            usage = message.get("usage") or {}
+            entry = messages.setdefault(
+                message["id"], {"usage": {}, "model": message.get("model"), "ts": stamp, "role": role}
+            )
+            for key, value in usage.items():
+                if isinstance(value, (int, float)) and value > entry["usage"].get(key, 0):
+                    entry["usage"][key] = value
+                elif isinstance(value, dict):
+                    entry["usage"][key] = value
+            for block in content if isinstance(content, list) else []:
+                if block.get("type") == "tool_use" and block["id"] not in pending:
+                    tool_input = block.get("input") or {}
+                    pending[block["id"]] = (block["name"], tool_input, stamp)
+                    if is_shot(block["name"], tool_input):
+                        shots.append((stamp, tool_label(block["name"], tool_input)))
+        elif kind == "user" and isinstance(content, list):
+            for block in content:
+                if block.get("type") == "tool_result" and block.get("tool_use_id") in pending:
+                    name, tool_input, started = pending.pop(block["tool_use_id"])
+                    if name != "AskUserQuestion" and started and stamp:
+                        spans.append((stamp - started, role, tool_label(name, tool_input)))
+    return list(messages.values()), spans, shots
+
+
+def find_transcripts(root, sessions, since, project):
+    """Yield (path, role) for main and subagent transcripts."""
+    main_files = []
+    if sessions:
+        for session in sessions:
+            if os.path.isfile(session):
+                main_files.append(session)
+                continue
+            matches = glob.glob(os.path.join(root, "*", session + ".jsonl"))
+            if not matches:
+                sys.exit(f"cost-report: no transcript for session {session} under {root}")
+            main_files.extend(matches)
+    else:
+        for path in glob.glob(os.path.join(root, project or "*", "*.jsonl")):
+            if since is not None and os.path.getmtime(path) < since:
+                continue
+            main_files.append(path)
+    for path in sorted(set(main_files)):
+        yield path, "main"
+        session_dir = path[: -len(".jsonl")]
+        for sub in sorted(glob.glob(os.path.join(session_dir, "subagents", "*.jsonl"))):
+            role = "subagent"
+            meta_path = sub[: -len(".jsonl")] + ".meta.json"
+            if os.path.exists(meta_path):
+                try:
+                    role = redact(json.load(open(meta_path)).get("agentType") or role)
+                except ValueError:
+                    pass
+            yield sub, role
+
+
+def load_run(transcripts, since=None, until=None):
+    calls, spans, shots = [], [], []
+    for path, role in transcripts:
+        file_calls, file_spans, file_shots = read_transcript(path, role)
+        calls += file_calls
+        spans += file_spans
+        shots += file_shots
+    if since is not None or until is not None:
+        calls = [
+            c for c in calls
+            if c["ts"] and (since is None or c["ts"] >= since) and (until is None or c["ts"] <= until)
+        ]
+    calls.sort(key=lambda c: c["ts"] or 0)
+    for call in calls:
+        usage = call["usage"]
+        call["context"] = sum(
+            usage.get(k, 0) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+        )
+        call["cost"] = call_cost(usage, call["model"])
+    stamps = [c["ts"] for c in calls if c["ts"]]
+    return {
+        "files": len(transcripts),
+        "calls": calls,
+        "spans": spans,
+        "shots": sorted(shots),
+        "start": min(stamps) if stamps else None,
+        "end": max(stamps) if stamps else None,
+    }
+
+
+def build_cost(run):
+    rows = {}
+    for call in run["calls"]:
+        usage = call["usage"]
+        row = rows.setdefault(
+            (call["role"], call["model"]),
+            {"role": call["role"], "model": call["model"], "calls": 0, "input_tokens": 0, "output_tokens": 0,
+             "cache_read_tokens": 0, "cache_write_tokens": 0, "cost_usd": 0.0, "priced": bool(family(call["model"]))},
+        )
+        row["calls"] += 1
+        row["input_tokens"] += usage.get("input_tokens", 0) or 0
+        row["output_tokens"] += usage.get("output_tokens", 0) or 0
+        row["cache_read_tokens"] += usage.get("cache_read_input_tokens", 0) or 0
+        row["cache_write_tokens"] += usage.get("cache_creation_input_tokens", 0) or 0
+        row["cost_usd"] += call["cost"]
+    ordered = sorted(rows.values(), key=lambda r: -r["cost_usd"])
+    return {"total_usd": sum(r["cost_usd"] for r in ordered), "calls": len(run["calls"]), "rows": ordered}
+
+
+def render_cost(data):
+    lines = [f"Cost by role and model: ${data['total_usd']:.2f} over {data['calls']} calls"]
+    lines.append(f"  {'role':<22}{'model':<20}{'calls':>6}{'out tok':>10}{'cache rd':>12}{'cache wr':>10}{'usd':>9}")
+    for row in data["rows"]:
+        note = "" if row["priced"] else " (unpriced)"
+        lines.append(
+            f"  {row['role'][:21]:<22}{str(row['model'])[:19]:<20}{row['calls']:>6}{row['output_tokens']:>10}"
+            f"{row['cache_read_tokens']:>12}{row['cache_write_tokens']:>10}{row['cost_usd']:>9.2f}{note}"
+        )
+    return lines
+
+
+def build_context(run):
+    by_role = {}
+    for call in run["calls"]:
+        by_role.setdefault(call["role"], []).append(call["context"])
+    roles = [
+        {"role": role, "calls": len(sizes), "first": sizes[0], "median": int(statistics.median(sizes)),
+         "peak": max(sizes), "last": sizes[-1]}
+        for role, sizes in by_role.items()
+    ]
+    return {
+        "roles": sorted(roles, key=lambda r: -r["peak"]),
+        "per_call": [{"role": c["role"], "context_tokens": c["context"]} for c in run["calls"]],
+    }
+
+
+def render_context(data):
+    lines = ["Context size per call (tokens: input + cache read + cache write)"]
+    lines.append(f"  {'role':<22}{'calls':>6}{'first':>10}{'median':>10}{'peak':>10}{'last':>10}")
+    for row in data["roles"]:
+        lines.append(
+            f"  {row['role'][:21]:<22}{row['calls']:>6}{row['first']:>10}{row['median']:>10}{row['peak']:>10}{row['last']:>10}"
+        )
+    return lines
+
+
+def build_timing(run):
+    start = run["start"]
+    first = run["shots"][0] if run["shots"] else None
+    waits = sorted(run["spans"], key=lambda s: -s[0])[:LONGEST_WAITS]
+    return {
+        "wall_seconds": (run["end"] - start) if start and run["end"] else None,
+        "time_to_first_shot_seconds": (first[0] - start) if first and start else None,
+        "first_shot": first[1] if first else None,
+        "longest_waits": [{"seconds": round(w[0], 1), "role": w[1], "what": w[2]} for w in waits],
+    }
+
+
+def render_timing(data):
+    lines = [
+        f"Wall time: {format_duration(data['wall_seconds'])}",
+        f"Time to first shot: {format_duration(data['time_to_first_shot_seconds'])}"
+        + (f"  ({data['first_shot']})" if data["first_shot"] else ""),
+        "Longest waits",
+    ]
+    for wait in data["longest_waits"]:
+        lines.append(f"  {format_duration(wait['seconds']):>8}  {wait['role'][:14]:<15}{wait['what']}")
+    return lines
+
+
+# Sections: (json key, build, render). Tickets for review time and the hand-off add entries here.
+SECTIONS = [
+    ("cost", build_cost, render_cost),
+    ("context", build_context, render_context),
+    ("timing", build_timing, render_timing),
+]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Cost report from Claude Code transcripts.")
+    parser.add_argument("--session", action="append", help="session id or transcript path (repeatable)")
+    parser.add_argument("--since", help="ISO time; start of the range")
+    parser.add_argument("--until", help="ISO time; end of the range")
+    parser.add_argument("--project", help="project folder name under the root, to narrow a range")
+    parser.add_argument(
+        "--root", default=os.environ.get("CLAUDE_PROJECTS_DIR") or os.path.expanduser("~/.claude/projects")
+    )
+    parser.add_argument("--json", action="store_true", help="print JSON instead of the table")
+    args = parser.parse_args(argv)
+    if not args.session and not args.since:
+        parser.error("give --session or --since")
+    since = parse_time(args.since) if args.since else None
+    until = parse_time(args.until) if args.until else None
+    transcripts = list(find_transcripts(args.root, args.session, since, args.project))
+    run = load_run(transcripts, since, until)
+    report = {"transcripts": run["files"]}
+    for key, build, _ in SECTIONS:
+        report[key] = build(run)
+    if args.json:
+        print(json.dumps(report, indent=2))
+        return
+    lines = []
+    for key, _, render in SECTIONS:
+        lines += render(report[key]) + [""]
+    print("\n".join(lines).rstrip())
+
+
+if __name__ == "__main__":
+    main()
