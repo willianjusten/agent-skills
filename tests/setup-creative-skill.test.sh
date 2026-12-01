@@ -9,7 +9,7 @@ SKILL="$SKILL_DIR/SKILL.md"
 
 [ "$(field "$SKILL" name)" = setup-creative ] && pass "name is setup-creative" || fail "name is setup-creative"
 [ "$(field "$SKILL" disable-model-invocation)" = true ] && pass "run by name only" || fail "run by name only"
-[ "$(meta "$SKILL" uses)" = creative-loop ] && pass "uses creative-loop" || fail "uses creative-loop" "$(meta "$SKILL" uses)"
+[ "$(meta "$SKILL" uses)" = "creative-loop piece-build" ] && pass "uses creative-loop and piece-build" || fail "uses creative-loop and piece-build" "$(meta "$SKILL" uses)"
 [ -f "$SKILL_DIR/README.md" ] && pass "has a README" || fail "has a README"
 
 assert_text() { # <name> <pattern> [file]
@@ -21,6 +21,7 @@ assert_text "writes the adapter file" '\.claude/creative\.json'
 assert_text "follows the loop's adapter reference" 'creative-loop. .references/adapter.md'
 assert_text "nothing committed" 'nothing committed'
 assert_text "asks before adding a dependency" 'ask first'
+assert_text "asks whether shot takes the review flags" '--views.*--sheet.*--strip'
 assert_text "dry-runs every command" 'Every command runs once'
 assert_text "unignores the adapter when .claude/ is ignored" '!/\.claude/creative\.json'
 assert_text "copies the bundled scripts into the repo" 'scripts/creative-loop/'

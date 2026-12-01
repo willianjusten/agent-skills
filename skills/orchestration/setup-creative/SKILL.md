@@ -4,7 +4,7 @@ description: Prepares a repo for /creative-loop once. It writes the adapter .cla
 disable-model-invocation: true
 metadata:
   scope: personal
-  uses: creative-loop
+  uses: creative-loop piece-build
 ---
 
 # Setup Creative Loop
@@ -34,9 +34,9 @@ Progress:
 
 **2. Read the repo.** Collect what step 3 and 4 need, from files, not guesses: the package scripts (or Makefile or task runner), `CLAUDE.md` or `AGENTS.md` conventions, the issue tracker the repo uses (its agent docs, for example `docs/agents/issue-tracker.md`), every `BRIEF.md` (`git ls-files '*BRIEF.md'`), the dev command, its port and whether a server already answers there, a ready signal the page sets (a `data-*` attribute or element that appears when it has loaded), any screenshot, e2e or visual-check script, and whether `playwright` is a dependency. Details per field: [references/mapping.md](references/mapping.md). Done when each adapter field has a candidate or is marked missing.
 
-**3. Ask once.** One message, numbered questions, each with your recommended answer from step 2: profile (`game`, `experiment` or `site`), brief path, default directions source (brief, GitHub parent issue number, or `.scratch/` feature folder), the pages and states to shoot and the widths (from the brief's done condition and demo mode), and, if missing, consent to add `playwright` as a dev dependency. Wait for the answers. Done when every question is answered.
+**3. Ask once.** One message, numbered questions, each with your recommended answer from step 2: profile (`game`, `experiment` or `site`), brief path, default directions source (brief, GitHub parent issue number, or `.scratch/` feature folder), the pages and states to shoot and the widths (from the brief's done condition and demo mode), whether the repo's own shot tool takes `--views`, `--sheet` and `--strip` (the review cycle needs them; if it does not, recommend the starters' `shot.mjs` from the `piece-build` skill, which does), and, if missing, consent to add `playwright` as a dev dependency. Wait for the answers. Done when every question is answered.
 
-**4. Map commands and add scripts.** Fill `check`, `checkSlow`, `verify`, `install` and `dev` from the repo's scripts as [references/mapping.md](references/mapping.md) says. For `shot` and `record`, use the repo's own tool if it has one; else copy `scripts/shot.mjs` and `scripts/record.mjs` from this skill into the repo's `scripts/creative-loop/` and build the commands from the answers (flags are in each script's header). Done when every required field has a command.
+**4. Map commands and add scripts.** Fill `check`, `checkSlow`, `verify`, `install` and `dev` from the repo's scripts as [references/mapping.md](references/mapping.md) says. For `shot` and `record`, use the repo's own tool if it has one; else copy `scripts/shot.mjs` and `scripts/record.mjs` from this skill into the repo's `scripts/creative-loop/` and build the commands from the answers (flags are in each script's header). The review cycle calls `shot` with `--views`, `--sheet` and `--strip` (`creative-loop` `references/review.md`): when the answer is that the repo's tool lacks them, use `shot.mjs` from a `piece-build` starter instead of the bundled one, or name the gap in the report. Done when every required field has a command.
 
 **5. Write the adapter.** `.claude/creative.json`, fields as `creative-loop` `references/adapter.md` lists them, `scaffold` `null` unless the repo creates pieces from a template; add `stack`, `assets`, `assetManifest` and `credits` only when the repo already has them. Add the `out` folder to `.gitignore`. If `git check-ignore .claude/creative.json` matches (many repos ignore `.claude/`), turn that rule into `/.claude/*` plus `!/.claude/creative.json`, so the adapter can be committed and every worktree has it. Done when `jq . .claude/creative.json` parses and git does not ignore it.
 
