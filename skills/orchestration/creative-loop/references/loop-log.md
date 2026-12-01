@@ -1,6 +1,6 @@
 # Loop log and the Stop hook
 
-A long run keeps a loop log, a Markdown file the run owns. The Stop hook `harness/claude/hooks/loop-stop.sh` reads it so the run continues until its directions and reviews run dry or its budget is spent.
+A long run keeps a loop log, a Markdown file the run owns. The Stop hook `harness/claude/hooks/loop-stop.sh` reads it so the run continues until the done rule is met or its budget is spent.
 
 ## Format
 
@@ -32,10 +32,10 @@ User notes and steering, free text.
 - `Started:` is a UTC ISO 8601 time ending in `Z`, such as one written by `date -u +%Y-%m-%dT%H:%M:%SZ`.
 - `Budget:` is either `<N> minutes, ends <ISO time>Z` (also `hours`; only the `ends` time is read) or `<N> cycles`. The hook reads `ends <time>Z` or `<N> cycles`; any other value means no loop.
 - `Ask:` is the check-in policy, `gates`, `never` or `each` ([Check-in policy](#check-in-policy)). A log without it counts as `gates`.
-- `Status:` is `running`, `stopped` or `done`. `stopped` is the user's early exit: the user writes it (or the skill does when the user asks to stop in the conversation) and the hook allows the stop. `done` ends the run before the budget only when the work ran out: every direction is checked and the last two cycles are dry reviews. Otherwise the hook ignores it while budget remains and blocks with a review cycle.
+- `Status:` is `running`, `stopped` or `done`. `stopped` is the user's early exit: the user writes it (or the skill does when the user asks to stop in the conversation) and the hook allows the stop. `done` is written at hand-off; the hook ignores it. The run ends early only when the done rule says so ([review.md](review.md)).
 - `## Directions` holds ordered checkbox lines (`- [ ]` open, `- [x]` done). Only this section is read for directions.
 - A direction line may end in `[hard]` (planned as hard: goes to a Fable builder) or `[independent]` (may run in a parallel worktree); see [builders.md](builders.md).
-- `## Cycles` holds one `- ` line per cycle. The cycle count is the number of those lines, which is what a `<N> cycles` budget spends. A build cycle line ends with the builder's fields, `; builder <name> model <model>[ (hard|failed twice)]; shot <path>; hand-back <one line>`, for example `- 3 <time>Z coins pop on pickup; check 12 PASS; 31 min; builder builder model opus; shot .loop/shots/coins.png; hand-back coin burst added, commit a1b2c3, no open problems`. A merge of parallel builders adds `; merger <branches merged, skipped, undone>`. A review cycle that found nothing short of the brief and no new idea worth doing is a dry review: its line contains `review: dry`, then what it checked and the ideas it rejected, removals included, for example `- 41 <time>Z review: dry, checked the screens sheet and waves 1 to 10, rejected a dash, a second boss and cutting the crate timer`.
+- `## Cycles` holds one `- ` line per cycle. The cycle count is the number of those lines, which is what a `<N> cycles` budget spends. A build cycle line ends with the builder's fields, `; builder <name> model <model>[ (hard|failed twice)]; shot <path>; hand-back <one line>`, for example `- 3 <time>Z coins pop on pickup; check 12 PASS; 31 min; builder builder model opus; shot .loop/shots/coins.png; hand-back coin burst added, commit a1b2c3, no open problems`. A merge of parallel builders adds `; merger <branches merged, skipped, undone>`. A review cycle line is `- <n> <time>Z review: reviewers <1|2>; findings <path>[,<path>]; check <PASS|FAIL>; target <PASS|FAIL>; <minutes> min`, which `harness/claude/hooks/done-rule.py` reads with the findings files ([review.md](review.md)). A "review: dry" line is an ordinary cycle line and decides nothing.
 
 ## Check-in policy
 
@@ -70,12 +70,12 @@ Stop input (Claude Code hooks docs, Stop): common fields `session_id`, `transcri
 | No marker, other session, missing log, unparsable budget | allow |
 | Stale marker: older than the budget plus an hour (7 days for a cycle budget) | allow |
 | `Status: stopped` | allow |
-| `Status: done`, every direction checked, last two cycles dry reviews | allow |
-| `Status: done` otherwise, with budget remaining | block with the review-cycle instruction |
+| `done-rule.py` says `done` or `done-open` (no 0, check and target met, or stuck) | allow |
+| `done-rule.py` says `repeat`, `fix`, `confirm` or `review` | block with that instruction |
 | Budget spent (end time passed or cycle lines >= N), whatever the status | allow |
 | Log and working tree identical to the previous blocked stop | allow (loop breaker) |
 | An unchecked direction exists | block with the first one |
-| Every direction checked | block with the review-cycle instruction |
+| Every direction checked, no review logged | block with the review-cycle instruction |
 
 The loop breaker compares a checksum of the log plus `git status` and `git diff` of the repo that holds the log (the run worktree, which is not the session folder), ignoring `.loop-active*`. It is kept in `.loop-active.state` next to the marker.
 

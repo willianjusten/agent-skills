@@ -2,7 +2,7 @@
 
 Run in order after the hook lets you stop.
 
-1. **Close the log.** The hook has let you stop (two dry reviews and `Status: done`, budget spent, or the user wrote `Status: stopped`); set `Status: done` if it is not already (leave `stopped` as is); delete `.loop-active` and `.loop-active.state` from the folder the session started in. Add anything left undecided under `## Open items`.
+1. **Close the log.** The hook has let you stop (the done rule said done or done with open items, budget spent, or the user wrote `Status: stopped`); set `Status: done` if it is not already (leave `stopped` as is); delete `.loop-active` and `.loop-active.state` from the folder the session started in. Run `done-rule.py <log>` and copy its `open:` lines under `## Open items`, each with its shot; add anything else left undecided.
 2. **Gates and proof.** From the run folder, the adapter's `check`. With `--slow-checks` also `checkSlow`, `record`, then `verify` (in that order: `verify` may build its packet from the other two's output); without it skip those three and say in the summary that they were not run and how to run them. A failing gate is fixed or listed as an open item; never edit a threshold to pass. Commit.
 3. **Summary.** Follow the profile's hand-off rules for the sections below. Write `<out>/summary.md` (not committed), at most 40 lines, in this order:
    - **Headline:** one or two sentences on what is ready to play, and whether `check` passes, and `verify` when it ran.
@@ -11,8 +11,8 @@ Run in order after the hook lets you stop.
    - **Changes:** one line per direction met, from the log, grouped by area when there are many. Say how to reach each one the player can see or hear.
    - **Open items:** copied from `## Open items`, each with its reason. Add what nobody has seen or heard yet, such as audio that was never listened to.
    - **Checks:** the PASS, FAIL and INFO counts from the check output, and the `verify` verdict with its frame-time lines, or `not run (no --slow-checks)` with its command.
-   - **Run:** the branch, the last commit, start and end time, the number of cycles and dry reviews, and why it ended.
-   - **Files:** the absolute paths of the video and contact sheet `record` printed and the verify output when they ran, the screens sheet when the check wrote one (every screen on one sheet), and the run article's URL when one was published.
+   - **Run:** the branch, the last commit, start and end time, the number of cycles and reviews, the zeros left, and why it ended (done, done with open items, budget, stopped).
+   - **Files:** the absolute paths of the video and contact sheet `record` printed and the verify output when they ran, the screens sheet (every screen on one sheet), and the run article's URL when one was published.
    - **Defaults taken:** the `Default:` Notes lines.
    - **Next:** numbered choices, the recommended one first (for example merge the branch, reopen with new directions, or listen to the audio).
 4. **Run article.** Only with `--article`: build and publish the frame-per-cycle page with the run's time and cost, [run-article.md](run-article.md). Without it skip this step.

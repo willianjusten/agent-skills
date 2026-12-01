@@ -12,12 +12,12 @@
 # the hook writes that session_id into the marker. Removing the marker ends the run.
 #
 # Allows the stop when: no marker, other session, log missing, Status: stopped (the user's early
-# end), Status: done with every direction checked and the last two cycles dry reviews
-# (lines shaped "- <n> <time> review: dry": a review that found nothing left to do or add), budget
+# end), the done rule says the run is finished (done-rule.py next to this hook, ADR 0006: no
+# 0 in the blind reviewers' findings, check and target met, or an open-items ending), budget
 # spent (cycle count or end time), a stale marker (older than the budget plus an
 # hour; 7 days for a cycle budget), or the agent stopped twice with the loop log
 # and the repo that holds it unchanged (loop breaker, state kept in
-# .loop-active.state). A user interrupt does not fire Stop, so it needs no case.
+# .loop-active.state). The builder's own review never ends a run. A user interrupt does not fire Stop, so it needs no case.
 # LOOP_NOW (epoch seconds) overrides the clock, for tests.
 
 command -v jq >/dev/null 2>&1 || exit 0
@@ -58,13 +58,19 @@ section_lines() { awk -v name="$1" '/^## / { in_section = ($0 == "## " name); ne
 run_status=$(header Status | tr '[:upper:]' '[:lower:]')
 [ "$run_status" = "stopped" ] && exit 0
 next_direction=$(section_lines Directions | sed -n 's/^- \[ \][[:space:]]*//p' | head -1)
-# Done ends the run early only when the work ran out, not the patience: no open
-# direction and two dry reviews in a row.
-DRY_REVIEWS_TO_FINISH=2
-dry_reviews=$(section_lines Cycles | grep '^- ' | tail -n "$DRY_REVIEWS_TO_FINISH" | grep -ciE '^- [0-9]+ [^ ]+ review: dry')
-if [ "$run_status" = "done" ] && [ -z "$next_direction" ] && [ "$dry_reviews" -ge "$DRY_REVIEWS_TO_FINISH" ]; then
-  exit 0
+# The done rule reads the reviewers' findings the log points at. Without python3 or the
+# script it falls back to the direction list alone, and the budget ends the run.
+rule_script="$(dirname "$0")/done-rule.py"
+rule_verdict=""
+rule_directions=""
+rule_open=""
+if command -v python3 >/dev/null 2>&1 && [ -r "$rule_script" ]; then
+  rule_output=$(python3 "$rule_script" "$log_path" 2>/dev/null) || rule_output=""
+  rule_verdict=$(sed -n 's/^verdict: //p' <<<"$rule_output" | head -1)
+  rule_directions=$(sed -n 's/^direction: /  - /p' <<<"$rule_output")
+  rule_open=$(sed -n 's/^open: /  - /p' <<<"$rule_output")
 fi
+case "$rule_verdict" in done | done-open) exit 0 ;; esac
 
 now=${LOOP_NOW:-$(date -u +%s)}
 STALE_MARGIN_SECONDS=3600
@@ -95,12 +101,21 @@ if [ -f "$state_file" ] && [ "$(cat "$state_file")" = "$fingerprint" ]; then
 fi
 echo "$fingerprint" >"$state_file"
 
-review_cycle="take fresh shots, review the current state against the brief and every direction so far, name the three weakest things a player would notice and fix them, and list new ideas that would make it better. Add each as an unchecked direction in the loop log ($log_path) and do them. If nothing falls short and no idea is worth doing, log the cycle as '- <n> <time> review: dry, <what you checked and the ideas you rejected>'. Status: done ends the run once every direction is checked and the last $DRY_REVIEWS_TO_FINISH cycles are dry reviews."
-if [ "$run_status" = "done" ]; then
-  reason="Status is done but the run is not finished: an unchecked direction remains or the last $DRY_REVIEWS_TO_FINISH cycles are not dry reviews. Set Status back to running and run a review cycle: $review_cycle"
-elif [ -n "$next_direction" ]; then
-  reason="Loop budget remains. Next direction from the loop log ($log_path): $next_direction. Do it, tick its box and add a line under Cycles."
-else
-  reason="Loop budget remains and every direction is checked. Run a review cycle: $review_cycle"
-fi
+shots_step="shoot the brief's review views into one contact sheet and a short stepped-clock recording into one strip (shot script, references/review.md), then start the blind reviewer agent on the sheet and the strip with the criteria and nothing else (no code, no reasoning)"
+log_step="log one Cycles line: '- <n> <time>Z review: reviewers <1|2>; findings <path>[,<path>]; check <PASS|FAIL>; target <PASS|FAIL>; <minutes>'"
+unchecked_note="Add each 0 as an unchecked direction in the loop log ($log_path) and build them."
+case "$rule_verdict" in
+  repeat) reason="The last review did not follow the findings format. Run the review cycle once more: $shots_step; then $log_step." ;;
+  fix) reason="The blind review left work. Add each of these as an unchecked direction in the loop log ($log_path), tick them as you build them, then run a new review cycle:
+$rule_directions" ;;
+  confirm) reason="One reviewer found nothing at 0. Run the hand-off review cycle with a second reviewer: $shots_step; then $log_step with the second findings file added; the lower value wins." ;;
+  review) reason="Every direction is checked. Run a review cycle: $shots_step; then $log_step. $unchecked_note" ;;
+  *)
+    if [ -n "$next_direction" ]; then
+      reason="Loop budget remains. Next direction from the loop log ($log_path): $next_direction. Do it, tick its box and add a line under Cycles."
+    else
+      reason="Loop budget remains and every direction is checked. Run a review cycle: $shots_step; then $log_step. $unchecked_note"
+    fi
+    ;;
+esac
 jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'

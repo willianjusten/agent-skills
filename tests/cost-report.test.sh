@@ -45,4 +45,17 @@ echo "$json" | grep -q '\[redacted\]' && pass "redaction leaves a marker" || fai
 empty=$("$REPORT" --root "$FIXTURE_ROOT" --since 2030-01-01T00:00:00Z --json 2>&1)
 echo "$empty" | grep -q '"calls": 0' && pass "range with no transcripts reports zero calls" || fail "range with no transcripts reports zero calls" "$empty"
 
+# Review time and cost: one review per reviewer transcript (sess2 has two, one with two calls 90 s apart).
+reviews=$("$REPORT" --root "$FIXTURE_ROOT" --session sess2 --json 2>&1)
+review_check() { # <label> <python expression over r>
+  if echo "$reviews" | python3 -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if ($2) else 1)" 2>/dev/null; then pass "$1"; else fail "$1" "$reviews"; fi
+}
+review_check "reviews are counted per reviewer transcript" "r['reviews']['count'] == 2"
+review_check "each review has its time" "sorted(x['seconds'] for x in r['reviews']['rows']) == [0, 90]"
+review_check "review cost sums the reviewer calls" "abs(r['reviews']['total_usd'] - 0.028) < 1e-6 and abs(r['reviews']['mean_usd'] - 0.014) < 1e-6"
+review_check "review time totals and averages" "r['reviews']['total_seconds'] == 90 and r['reviews']['mean_seconds'] == 45"
+review_out=$("$REPORT" --root "$FIXTURE_ROOT" --session sess2 2>&1)
+case "$review_out" in *'Reviews: 2'*) pass "table prints the reviews line" ;; *) fail "table prints the reviews line" "$review_out" ;; esac
+echo "$json" | python3 -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r['reviews']['count']==1 else 1)" && pass "one reviewer transcript counts as one review" || fail "one reviewer transcript counts as one review" "$json"
+
 [ "$failures" -eq 0 ] || exit 1

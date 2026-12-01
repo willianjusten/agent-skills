@@ -83,7 +83,7 @@ No model judges taste. The guardrails are scripts that pass or fail; you judge t
 
 ## 6. Outer loop
 
-The Stop hook `harness/claude/hooks/loop-stop.sh` reads `.loop-active`, finds the log and, each time the agent tries to stop before the budget is spent, blocks with the next unchecked direction. When the list is done it asks for a review cycle: fresh shots, the three weakest things a player would notice, fix them. The list, not the clock, decides the end: each review also lists new ideas, which become new directions. A review that finds nothing and no idea worth doing is a dry review; after two in a row with every direction checked the agent sets `Status: done` and the hook lets it stop. The budget is a ceiling, and `Status: stopped` is your early exit.
+The Stop hook `harness/claude/hooks/loop-stop.sh` reads `.loop-active`, finds the log and, each time the agent tries to stop before the budget is spent, blocks with the next unchecked direction. When the list is done it asks for a review cycle: the brief's review views shot into one contact sheet, a stepped recording into one strip, and a blind `reviewer` that scores each criterion 0, 1 or 2 with its view and region. A script, `done-rule.py`, turns each 0 into a direction and ends the run when no 0 remains, every feature passes its check and the target holds, with a second reviewer at hand-off. A 0 that survives two fixes, or the same findings twice, ends it as done with open items. The budget is a ceiling, and `Status: stopped` is your early exit.
 
 Claude Code ends a session after 8 consecutive blocked stops with no tool call in between, so every block is answered with tool calls, never prose only. The hook drives only the session `/creative-loop` runs in.
 

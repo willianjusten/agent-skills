@@ -87,29 +87,37 @@ expect_block "blocks while cycles remain" "open"
 
 write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [ ] open"
 start_run
-expect_block "blocks Status: done while budget remains, with the review cycle" "review cycle"
-dry_two="- 2 2026-06-01T11:20:00Z review: dry, checked the brief, rejected a dash
-- 3 2026-06-01T11:30:00Z Review: dry, checked menus, rejected a second boss"
-extra_cycles="$dry_two" write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [x] one"
+expect_block "Status: done does not end a run that has an unchecked direction" "open"
+write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [x] one"
 start_run
-expect_allow "allows Status: done early after two dry reviews with every direction checked"
-extra_cycles="- 2 2026-06-01T11:20:00Z review: dry, nothing found" write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [x] one"
+expect_block "Status: done with no review yet gets the review cycle" "review cycle"
+
+# The done rule (harness/claude/hooks/done-rule.py) decides from the reviewers' findings; the builder's own review never ends a run.
+printf '%s\n' "C1 | 2 | pose 1 | center | fine" "C2 | 2 | pose 2 | left | fine" >"$run/clean.txt"
+printf '%s\n' "C1 | 2 | pose 1 | center | fine" "C2 | 0 | pose 2 | lower left | rock base reads flat black" >"$run/zero.txt"
+printf 'looks fine\n' >"$run/bad.txt"
+review="- 2 2026-06-01T11:20:00Z review: reviewers 2; findings clean.txt,clean.txt; check PASS; target PASS; 3 min"
+extra_cycles="$review" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
 start_run
-expect_block "blocks Status: done after only one dry review" "dry reviews"
-extra_cycles="- 2 2026-06-01T11:20:00Z review: dry, nothing found
-- 3 2026-06-01T11:30:00Z added crates, the earlier review: dry was wrong" write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [x] one"
+expect_allow "allows after two clean reviewers with check and target met"
+extra_cycles="- 2 2026-06-01T11:20:00Z review: dry, checked the brief, rejected a dash
+- 3 2026-06-01T11:30:00Z review: dry, checked menus, rejected a second boss" write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [x] one"
 start_run
-expect_block "a line that only mentions review: dry later does not count as a dry review" "dry reviews"
-extra_cycles="$dry_two
-- 4 2026-06-01T11:40:00Z added crates" write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [x] one"
+expect_block "two dry self-reviews no longer end a run" "review cycle"
+extra_cycles="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings clean.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
 start_run
-expect_block "blocks Status: done when work followed the dry reviews" "review cycle"
-extra_cycles="$dry_two" write_log "45 minutes, ends 2026-06-01T12:45:00Z" done "- [x] one" "- [ ] new idea"
+expect_block "one clean reviewer asks for the hand-off reviewer" "second reviewer"
+extra_cycles="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
 start_run
-expect_block "blocks Status: done with dry reviews but an open direction" "review cycle"
-extra_cycles="$dry_two" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
+expect_block "a 0 comes back as a direction to add" "C2 (pose 2, lower left): rock base reads flat black"
+extra_cycles="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings bad.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
 start_run
-expect_block "blocks dry reviews while Status is still running" "review: dry"
+expect_block "a malformed review is repeated" "findings format"
+extra_cycles="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min
+- 3 2026-06-01T11:25:00Z fixed; check PASS
+- 4 2026-06-01T11:30:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
+start_run
+expect_allow "the same findings twice end the run (done with open items)"
 write_log "45 minutes, ends 2026-06-01T12:45:00Z" stopped "- [ ] open"
 start_run
 expect_allow "allows when Status is stopped"

@@ -8,15 +8,17 @@ Terms used across the skills and harness in this repo.
 - **Brief**: the one-page `BRIEF.md` written from the pitch: promise, Not this, features with checks, demo mode and the run contract (directions, rules, priorities, review views, target, run rules).
 - **Loop**: one `/creative-loop` run on one app, from a pitch or brief to a checked, recorded build, on its own branch and in the user's session. See `docs/adr/0002-thin-loop.md`.
 - **Inner loop**: edit, shot, look, check, commit. Takes minutes and ends with one `## Cycles` line.
-- **Outer loop**: the Stop hook. Each time the agent tries to stop before the run is finished, it hands back the next direction or a review cycle. The run is finished after two dry reviews in a row with every direction checked, or when the budget is spent.
+- **Outer loop**: the Stop hook. Each time the agent tries to stop before the run is finished, it hands back the next direction or a review cycle. The run is finished when the done rule says so (`done-rule.py`: no 0 in the blind reviewers' findings, check and target met, two reviewers at hand-off), or ends as done with open items, or when the budget is spent.
 - **Direction**: one line of the brief's Next directions list, copied into the log as `- [ ]` and ticked when met.
 - **Attempt**: one of two or three parallel builds of the same brief (`--attempts`), each on its own branch and worktree. The user picks one.
 - **Check**: a script that passes or fails (`pnpm check <app>`); the only guardrail inside the loop. No model judges taste.
 - **Demo mode**: what an app does with no input (`?demo=1`), so a recorder sees a full loop.
 - **Hand-off**: the end of a run: log closed, `pnpm check`, `pnpm record`, `pnpm verify`, `summary.md`, files and a notification sent. Nothing is merged or pushed.
 - **Loop log**: the app's `LOOP.md`: header, `## Directions`, `## Cycles`, `## Notes` and `## Open items`. Read by the Stop hook. Format in `skills/orchestration/creative-loop/references/loop-log.md`.
-- **Budget**: the ceiling of a run, in minutes, hours or cycles. The hook lets the agent stop when it is spent, but a run normally ends earlier, on two dry reviews.
-- **Dry review**: a review cycle that found nothing short of the brief and no idea worth doing, logged `- <n> <time> review: dry, ...`.
+- **Budget**: the ceiling of a run, in minutes, hours or cycles. The hook lets the agent stop when it is spent, but a run normally ends earlier, on the done rule.
+- **Dry review**: retired. The builder's own review found nothing and used to end a run; it no longer decides anything. Replaced by the blind review and the done rule.
+- **Blind review**: a review cycle where the `reviewer` agent sees only the contact sheet and the strip and returns one 0, 1 or 2 per criterion with its view and region. See `docs/adr/0006-blind-reviewer-and-done-rule.md`.
+- **Done rule**: the script `done-rule.py` that reads the findings and says build, review, repeat, fix, confirm, done or done with open items.
 - **Piece**: one game, experiment or site page that a loop works on.
 - **Adapter**: the one file in a repo that tells every skill what differs there: its commands, its stack and where assets live. See `docs/adr/0004-repo-agnostic-skills-one-adapter.md`.
 - **Stack**: the rendering approach a piece is built on (a 3D scene, 2D, 2.5D layers, a shader piece, a single HTML file). Decided per piece in the brief; there is no default.
