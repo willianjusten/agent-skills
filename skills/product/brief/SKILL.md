@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Writes a one-page BRIEF.md for a game or animated experiment before any code, with promise, pillars, loop or treatment, screens, Not this list, done condition, cut list, a feature list with a check per feature, demo mode, look direction and a run contract (directions labelled AFK or HITL, rules of the piece with the stack, up to three priorities, review views, a target and run rules). Use when starting a game or creative experiment, when scope is unclear, when asked for a brief, GDD, treatment, pillars, cut list or feature list, or when agents keep drifting to default looks.
+description: Writes a one-page BRIEF.md for a game or animated experiment before any code, with promise, pillars, loop or treatment, screens, Not this list, done condition, cut list, a feature list with a check per feature, demo mode, look direction and a run contract (AFK or HITL directions, stack, priorities, review views, target, run rules). Use when starting a game or creative experiment, when scope is unclear, when asked for a brief, GDD, treatment, pillars, cut list or feature list, or when agents keep drifting to default looks.
 metadata:
   scope: personal
   uses: game-design
@@ -23,13 +23,11 @@ One page that tells every agent what to build, what not to build and how to know
    - Cut list: ordered, first cut first.
    - Feature list: every promised feature has a check, written as a lab `pnpm check <app>` line or a sentence a scripted run can assert from a fresh start, and names the screen it is shown on and what it displaces there. A feature with no check is not a feature yet; one that only adds to a full screen is cut or moved.
    - Demo mode: what the app does with no input, so a recorder sees a full loop.
-   - Run contract ([references/brief-template.md](references/brief-template.md), last section): ask for it unless the input is already a contract (priorities, constraints, target, content and a done condition all present; then keep its sections and fill only the missing ones).
-     - Next directions: a plain ordered markdown list (`1. [AFK] ...`), one per line, most valuable first, no nested bullets, each labelled `[AFK]` (the run completes it alone) or `[HITL]` (the user's eye decides it). A loop reads this list line by line.
-     - Stack: a decision with a recommended answer and one reason, chosen from what the piece needs (2D or 3D, DOM or canvas, size, assets). Nothing defaults to three.js; "plain DOM and CSS" or "canvas 2D" are valid answers. The stack reference it names (for example `three-webgpu`) is what the adapter's `stack` field holds.
-     - Priorities: three at most, ordered for when they conflict.
-     - Review views: named, fixed poses or screens, six at most.
-     - Target: a frame budget (average and worst, device, size) plus draw calls, triangles and texture memory ceilings; `n/a` for the last three when the piece has no 3D.
-     - Run rules: time ceiling, check-in policy (`gates`, `never`, `each`) and what the run may never do.
+   - Run contract (last section of the template): ask for it unless the input already has priorities, constraints, a target, content and a done condition; then keep its sections and fill only the missing ones.
+     - Next directions: a plain ordered list (`1. [AFK] ...`), one per line, most valuable first, no nested bullets, each `[AFK]` (the run completes it alone) or `[HITL]` (the user's eye decides it), because a loop reads it line by line.
+     - Stack: a decision with a recommended answer and one reason, chosen from what the piece needs (2D or 3D, DOM or canvas, size, assets). Nothing defaults to three.js; plain DOM and CSS or canvas 2D are valid. The adapter's `stack` field holds the reference it names (for example `three-webgpu`).
+     - Target: frame budget plus draw calls, triangles and texture memory ceilings; `n/a` for the last three when the piece has no 3D.
+     - Priorities at most three, review views at most six, run rules as the template says.
    Done when each item passes.
 4. **Hand over.** Show the promise, Not this, cut list and feature list first and ask for approval or changes. Do not start building. Done when the user has approved or listed changes; then rewrite the sections they touch.
 
