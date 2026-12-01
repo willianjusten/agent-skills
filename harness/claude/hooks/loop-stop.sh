@@ -27,15 +27,8 @@ cwd=$(jq -r '.cwd // empty' <<<"$input")
 session_id=$(jq -r '.session_id // empty' <<<"$input")
 [ -n "$cwd" ] && [ -d "$cwd" ] || exit 0
 
-run_dir=$(cd "$cwd" && pwd -P)
-home_dir=$(cd "${HOME:-/}" 2>/dev/null && pwd -P)
-while [ ! -f "$run_dir/.loop-active" ]; do
-  run_dir=$(dirname "$run_dir")
-  # A marker at or above the home folder is never a run's.
-  [ "$run_dir" = "/" ] || [ "$run_dir" = "$home_dir" ] && exit 0
-done
-[ "$run_dir" = "$home_dir" ] && exit 0
-marker="$run_dir/.loop-active"
+. "$(dirname "$0")/loop-lib.sh" 2>/dev/null || exit 0
+loop_find_run "$cwd" || exit 0
 
 # Read before binding: rewriting the marker would reset its age.
 marker_mtime=$(stat -c %Y "$marker" 2>/dev/null || stat -f %m "$marker" 2>/dev/null) || exit 0
@@ -47,13 +40,14 @@ if [ -z "$marker_session" ]; then
 elif [ "$marker_session" != "$session_id" ]; then
   exit 0
 fi
-log_path=$(jq -r '.log // empty' "$marker" 2>/dev/null)
-[ -n "$log_path" ] || exit 0
-case "$log_path" in /*) ;; *) log_path="$run_dir/$log_path" ;; esac
+loop_log_path || exit 0
 [ -r "$log_path" ] || exit 0
 
-header() { sed -n "s/^$1:[[:space:]]*//p" "$log_path" | head -1; }
+header() { loop_header "$1"; }
 section_lines() { awk -v name="$1" '/^## / { in_section = ($0 == "## " name); next } in_section' "$log_path"; }
+
+# A reply the user wrote under a logged question becomes a direction before the next one is read.
+[ -w "$log_path" ] && loop_apply_answers
 
 run_status=$(header Status | tr '[:upper:]' '[:lower:]')
 [ "$run_status" = "stopped" ] && exit 0

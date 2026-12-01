@@ -44,4 +44,4 @@ At hand-off, run the script once more and write its `open:` lines under `## Open
 
 ## Cost
 
-The cost report (`scripts/cost-report`) has a Reviews line: the number of reviewer runs, their time and their cost, each in all and per review. Read it after the run.
+The cost report (`~/.claude/scripts/cost-report`) has a Reviews line: the number of reviewer runs, their time and their cost, each in all and per review. Read it after the run.

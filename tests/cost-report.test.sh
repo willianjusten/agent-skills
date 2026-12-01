@@ -58,4 +58,22 @@ review_out=$("$REPORT" --root "$FIXTURE_ROOT" --session sess2 2>&1)
 case "$review_out" in *'Reviews: 2'*) pass "table prints the reviews line" ;; *) fail "table prints the reviews line" "$review_out" ;; esac
 echo "$json" | python3 -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r['reviews']['count']==1 else 1)" && pass "one reviewer transcript counts as one review" || fail "one reviewer transcript counts as one review" "$json"
 
+# A stack-neutral shot command (the adapter's shot, shot.mjs) counts as a shot; a lab-only name is not needed.
+shot_root="$work/shot-root/proj"
+mkdir -p "$shot_root"
+printf '%s\n' \
+  '{"type":"assistant","timestamp":"2026-06-01T10:00:00Z","message":{"id":"a1","model":"claude-opus-5-5","usage":{"input_tokens":1,"output_tokens":1},"content":[{"type":"text","text":"go"}]}}' \
+  '{"type":"assistant","timestamp":"2026-06-01T10:01:00Z","message":{"id":"a2","model":"claude-opus-5-5","usage":{"input_tokens":1,"output_tokens":1},"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"node shot.mjs --views"}}]}}' \
+  >"$shot_root/sess3.jsonl"
+shot_json=$("$REPORT" --root "$work/shot-root" --session sess3 --json 2>&1)
+echo "$shot_json" | python3 -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r['timing']['time_to_first_shot_seconds'] == 60 else 1)" && pass "node shot.mjs counts as the first shot" || fail "node shot.mjs counts as the first shot" "$shot_json"
+
+# The baseline session from ticket 02 costs $8.52. Runs only when COST_REPORT_BASELINE points at its transcript.
+if [ -n "${COST_REPORT_BASELINE:-}" ] && [ -f "$COST_REPORT_BASELINE" ]; then
+  baseline_total=$("$REPORT" --session "$COST_REPORT_BASELINE" --json | python3 -c "import json,sys; print('%.2f' % json.load(sys.stdin)['cost']['total_usd'])")
+  [ "$baseline_total" = "8.52" ] && pass "the baseline session totals \$8.52" || fail "the baseline session totals \$8.52" "$baseline_total"
+else
+  echo "skip the baseline session total (set COST_REPORT_BASELINE to its transcript)"
+fi
+
 [ "$failures" -eq 0 ] || exit 1

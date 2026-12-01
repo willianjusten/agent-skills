@@ -17,7 +17,7 @@ The hero visual on screen and moving: two shots about a second apart that differ
 
 When the brief names a reference image, measure likeness by zone (`art-direction` `references/standing-looks.md`, "Reading a reference") and fix the largest gap first. For a piece with a timeline, shoot a contact sheet of the whole run and read it for any 20 s window with nothing new; fill it, and let a test fail on such a window.
 
-Check the fresh shots against the brief's pillars, look direction and Not this list, in that order, then name the three weakest things a viewer would notice in the first ten seconds and one thing to remove or simplify (an effect, a control, an overlay that costs more attention than it gives). Run the UI pass ([ui-pass.md](ui-pass.md)) on any controls, labels or overlays the piece has; with none, the pass is the screens sheet alone.
+Check the fresh shots against the brief's pillars, look direction and Not this list, in that order, and these notes brief the next builder only: directions come from the blind reviewer's 0s and the contract, and your own look never ends or extends a run. Run the UI pass ([ui-pass.md](ui-pass.md)) on any controls, labels or overlays the piece has; with none, the pass is the screens sheet alone.
 
 ## Hand-off
 

@@ -49,6 +49,9 @@ for script in "$VITE/scripts/shot.mjs" "$HTML/shot.mjs"; do
   node --check "$script" 2>/dev/null && pass "$script parses" || fail "$script parses"
 done
 
+# Each starter stays self-contained, so the two shot scripts are copies; they must not drift.
+if cmp -s "$VITE/scripts/shot.mjs" "$HTML/shot.mjs"; then pass "both starters carry the same shot.mjs"; else fail "both starters carry the same shot.mjs" "edit one, copy it over the other"; fi
+
 # A starter copies into an empty folder and is complete there
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

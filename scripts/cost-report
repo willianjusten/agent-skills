@@ -3,7 +3,7 @@
 
 Usage:
   scripts/cost-report --session <id|path> [--session ...] [--json]
-  scripts/cost-report --since 2026-12-01T10:00:00Z [--until ...] [--project <dir>] [--json]
+  scripts/cost-report --since <ISO time> [--until ...] [--project <dir>] [--json]
 
 Transcripts live in <root>/<project>/<session>.jsonl, with subagent transcripts in
 <root>/<project>/<session>/subagents/*.jsonl and a <agent>.meta.json beside each.
@@ -34,7 +34,8 @@ PRICE = {
     "haiku": (0.10, 0.50, 0.01),
 }
 LONGEST_WAITS = 8
-SHOT_PATTERN = re.compile(r"\b(shot|shoot|screenshot|playwright)\b|lab:shot|loop:shot")
+# Stack-neutral: any command with a shot word (adapter shot, shot.mjs, a package script ending in :shot).
+SHOT_PATTERN = re.compile(r"\b(shot|shoot|screenshot|playwright)\b")
 
 # Anything key-shaped is replaced before it reaches the output.
 REDACTIONS = [

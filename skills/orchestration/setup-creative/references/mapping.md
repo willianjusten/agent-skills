@@ -26,6 +26,7 @@ A repo screenshot or visual tool that writes images and prints their paths is us
 node scripts/creative-loop/shot.mjs --url {url} --pages "<page>,<page>" --sizes <WxH>,<WxH> --ready "<selector>" --out <out>/shots
 ```
 
+- The review cycle also calls `shot` with `--views "<name>=<query>,..." --sheet` and `--strip "<seconds>,..."`. The bundled script has none of these; a repo tool that lacks them cannot run a review, so use the `piece-build` starters' `shot.mjs` (it has all three) or report the gap.
 - Pages: the states the brief's done condition and demo mode name, as URL parameters or paths (`?stop=wide`, `?time=night`, `/about`). Empty first page means the start URL.
 - Sizes: the widths the brief names; else `1440x900,390x844`.
 - Ready: the selector the page sets once it has drawn (`[data-world-ready=true]`); without one, raise `--wait`.
