@@ -1,28 +1,31 @@
 ---
 name: asset-pipeline
-description: Sources and records game and experiment assets from packs and libraries with the lab's `pnpm asset` scripts, or makes them in code. Use when an app needs textures, images, models or animation clips, when a license or manifest question comes up, or when `verify` flags the asset manifest.
+description: Finds, fetches and records game and experiment assets (models, textures, clips) from Kenney, Quaternius, polyfork and manual imports into any repo, with a shared cache, a contact sheet, a manifest of license and origin, and a generated CREDITS.md. Use when a piece needs models, textures or animation clips, when a license or credits question comes up, or when the asset manifest is missing or out of date.
 metadata:
   scope: personal
 ---
 
 # Asset Pipeline
 
-Every asset enters an app through a script that writes its manifest entry. Nothing is dropped into `public/assets/` by hand: a file with no entry has no recorded source, and `verify` fails it.
+Every asset enters a repo through the bundled script, which writes its manifest entry. A file dropped in by hand has no recorded source and is not used.
 
 ## Steps
 
-1. **List what is needed.** Name each asset and its role (character, enemy, weapon, prop, tile, environment, texture). If the brief or the app's `app.json` says `"assetMode": "code-only"`, run no asset script (see [references/sources.md](references/sources.md)). Done when every asset has a role or the app is code-only.
-2. **Choose the source in this order: packs, then libraries, then code-made.** Selection rules are in [references/sources.md](references/sources.md); script flags are in [references/scripts.md](references/scripts.md). Done when each asset names its source.
-3. **Run the script from the lab root.** `pnpm asset <command> <id> --app <app directory>`; run `pnpm asset` with no arguments for the current commands. Fetch from Poly Haven only through its API, never by scraping. `pack fetch` refuses an id already in the manifest unless you pass `--replace`. Done when the script exits 0 and its manifest entry exists.
-4. **Record licenses, never filter by them.** Every lab app is experimental, so any source may be used whatever its terms; never pick a worse asset for license reasons. The scripts record license, commercial-use flag and credit in each entry. Done when every entry carries its terms.
-5. **Check every model, and play its clips.** Run `pnpm asset check-glb <id> --role <role> --fix` on any model `pack fetch` did not already check. Done when each model passes its role and each clip that fits a state is played in the app's animation code or noted as unused ([references/sources.md](references/sources.md)).
-6. **Look at it in the app.** Run `pnpm shot <app> <seconds>` and read the image: the asset should match its neighbours in scale, style and lighting. Done when you have seen it in the scene.
-7. **Verify.** Run `pnpm verify <app>`; the asset manifest gate must pass (in code-only mode, the code-only gate). The gate does not judge license terms. Fix the entry or remove the asset; never loosen the gate.
+1. **Read the paths.** They come from the repo's adapter (`.claude/creative.json`: `assets`, `assetManifest`, `credits`; defaults `public/assets`, `<assets>/manifest.json`, `CREDITS.md`). If there is no adapter, use the defaults and say so. Done when you know the three paths.
+2. **List what is needed.** Name each asset and its role (character, enemy, weapon, prop, tile, environment, texture). If the brief says code-only, run no script. Done when every asset has a role.
+3. **Choose the source: pack, then library, then code-made.** Rules and the source table are in [references/sources.md](references/sources.md). Done when each asset names its source.
+4. **Look before you fetch.** `node scripts/assets.mjs sheet <pack> <theme words> --out <png>` makes a contact sheet; read the PNG and choose from the thumbnails, not the names. Commands and flags: [references/scripts.md](references/scripts.md). Done when you have picked by sight.
+5. **Fetch or import.** `fetch` and `polyfork fetch` copy from the shared cache (downloaded once, never twice) into the assets folder and record the entry. A source that forbids scripts is a manual `import`, which needs `--license` and `--origin`. Done when the script exits 0 and the entry exists.
+6. **Play the clips.** `fetch` prints a model's clips. Write each clip that fits a state (idle, walk, attack, hit) into the animation code, or note why it is unused. A model that moves without its clips is a defect.
+7. **Look at it in the piece.** Take a shot and read it: scale, style and lighting match the neighbours. Done when you have seen it in the scene.
+8. **Close the record.** `node scripts/assets.mjs credits` rewrites the credits file; `report` lists every asset that is not CC0 or CC BY. Put that list in the hand-off as "replace or confirm before a release". Done when both ran.
 
 ## Rules
 
-- Output stays engine-neutral: glTF, PNG and OGG, with the manifest as plain JSON.
-- Keep total assets under the size gate; pick the lowest texture resolution that looks right, and compress models (`optimize-gltf`).
-- Tell the user plainly which tool actually ran. A missing tool (ffmpeg for `pack sheet`, gltf-transform) is reported, not replaced by a different source.
-- A request to generate an image or model from a prompt is declined: generation is not part of the pipeline; offer a pack, a library or a code-made asset.
-- Paid assets are out of scope.
+- Output stays engine-neutral: glTF, PNG and OGG, with the manifest as plain JSON. The scripts write it; do not hand-edit it.
+- Any free source may be used, whatever its license; record it, never pick a worse asset for license reasons. Nothing paid.
+- No scripted download from a source whose terms forbid it; unchecked sources are manual import. Never mirror a catalog: one asset per call.
+- The polyfork key is `POLYFORK_API_KEY` from the environment, else one line in `~/.config/creative/env`. Never read a repo's `.env`, never print or write the key. `polyfork key` reports where it was found.
+- Tell the user plainly which tool ran. A missing tool (ffmpeg for `sheet`) is reported, not replaced by a different source.
+- A request to generate an image or model from a prompt is declined: offer a pack, a library or a code-made asset.
+- Keep assets small: the lowest texture resolution that looks right.
