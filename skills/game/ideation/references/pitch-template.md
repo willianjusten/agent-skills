@@ -35,6 +35,9 @@ Save as `PITCH.md`. One page (about 60 lines), engine-neutral. Write `n/a` in se
 ## Not this
 <five or more concrete items>
 
+## Directions and rules (agreed)
+<ordered directions, each `[AFK]` or `[HITL]`; `Stack:` one line with the reason; up to three priorities; check-in policy (gates, never, each)>
+
 ## Rejected concepts and directions
 <one line each: concepts, directions, and any rule or recommendation the user rejected>
 
