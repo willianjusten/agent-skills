@@ -17,12 +17,12 @@ One page that tells every agent what to build, what not to build and how to know
 3. **Check the testable parts.**
    - Pillars: three at most, each checkable against a decision.
    - Loop (games): one line naming what the player does, what the game answers and why they do it again, plus a goal at each of three time scales (`game-design` `references/loop.md` rules 1 and 3).
-   - Screens: every screen has exactly one primary action and asks one decision; what is shown at once is at most 5 named items, and the rest (settings, controls list, stats, help) sits behind a button or submenu. Locked items are hidden until available, and each row says where controls help lives. A screen with two decisions, two primary actions, a wall of text or no controls help location is rewritten.
+   - Screens (games hold them to `game-design` `references/ui-ux.md`): every screen has exactly one primary action and asks one decision; what is shown at once is at most 5 named items, and the rest (settings, controls list, stats, help) sits behind a button or submenu. Locked items are hidden until available, and each row says where controls help lives. A screen with two decisions, two primary actions, a wall of text or no controls help location is rewritten.
    - Not this: five or more concrete items, each checkable by looking at a frame.
    - Done condition: a statement a script or a screenshot can confirm, not "feels good".
    - Cut list: ordered, first cut first.
-   - Feature list: every promised feature has a check, written as a lab `pnpm check <app>` line or a sentence a scripted run can assert from a fresh start, and names the screen it is shown on and what it displaces there. A feature with no check is not a feature yet; one that only adds to a full screen is cut or moved.
-   - Demo mode: what the app does with no input, so a recorder sees a full loop.
+   - Feature list: every promised feature has a check, written as a command line of the repo's check or a sentence a scripted run can assert from a fresh start, and names the screen it is shown on and what it displaces there. A feature with no check is not a feature yet; one that only adds to a full screen is cut or moved.
+   - Demo mode: what the app does with no input, so a recorder sees a full loop; for a game, the first minute follows `game-design` `references/onboarding.md`.
    - Run contract (last section of the template): ask for it unless the input already has priorities, constraints, a target, content and a done condition; then keep its sections and fill only the missing ones.
      - Next directions: a plain ordered list (`1. [AFK] ...`), one per line, most valuable first, no nested bullets, each `[AFK]` (the run completes it alone) or `[HITL]` (the user's eye decides it), because a loop reads it line by line.
      - Stack: a decision with a recommended answer and one reason, chosen from what the piece needs (2D or 3D, DOM or canvas, size, assets). Nothing defaults to three.js; plain DOM and CSS or canvas 2D are valid. The adapter's `stack` field holds the reference it names (for example `three-webgpu`).

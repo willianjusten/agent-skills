@@ -1,11 +1,11 @@
 # Audio recipes and levels
 
-Read `packages/audio/AGENTS.md` in the lab for the current API; this is how to use it.
+The module is the `audio/` folder next to this skill's `SKILL.md`, copied into the game; read `audio/README.md` for its API. This file is how to use it.
 
 ## Mixer
 
 - Buses: music, effects, interface, into master, into a safety compressor. Defaults: voice cap 24, bus levels music -6 dB, effects 0, interface -2, compressor -6 dB threshold. Keep the compressor idle: reduction beyond about 6 dB means the rows are too hot.
-- `mixer.play(name, { gameTime })` returns `played` or `dropped` with a reason (`locked`, `interval`, `sound-cap`, `voice-cap`). `mixer.playLog` and `droppedLog` are what `check` reads.
+- `mixer.play(name, { gameTime })` returns `played` or `dropped` with a reason (`locked`, `interval`, `sound-cap`, `voice-cap`). `mixer.playLog` and `droppedLog` are what the check reads.
 - Events that matter duck the music: `duckDb` 3 to 6 and `duckMs` 200 to 1000, longer for rarer events.
 
 ## Rows
@@ -31,5 +31,9 @@ A recipe is layers of tones (sine, triangle, square, sawtooth; `fromHz` sliding 
 - What to compose (form and motif, variation against repetition, layers by intensity, planned quiet): `game-design` `references/sound.md`. This file covers only how to play it.
 - Keep the layer stack under -18 dBFS before the music bus.
 - Stings (victory) play on the effects bus and duck the music.
-- Under `pnpm check`'s virtual clock the audio clock barely moves: drive the sequencer's `now` and `tick()` from game time as the game template does, and stamp notes with game time (`gameTimeAt`).
+- Under a check's virtual clock the audio clock barely moves: drive the sequencer's `now` and `tick()` from game time as a game loop that owns its clock does, and stamp notes with game time (`gameTimeAt`).
 - `check` catches bugs only: sample peak above -1 dBFS or clipping, DC offset, a loop that clicks at its wrap, an event that never fires. Loudness and mix balance are set by ear (`game-design` `references/sound.md`), not by a number.
+
+## Module tests
+
+The module's own tests (`audio/src/analysis/bands.test.ts`, `audio/src/analysis/evidence.test.ts`, `audio/src/analysis/loudness.test.ts`, `audio/src/analysis/measure.test.ts`, `audio/src/analysis/signal.test.ts`, `audio/src/mixer/mixer.test.ts`, `audio/src/music/patterns.test.ts`, `audio/src/music/sequencer.test.ts`, `audio/src/synth/sound-recipes.test.ts`, `audio/src/synth/zzfx/player.test.ts`) run with `vitest` from its `package.json`; keep them when the game has no test setup for the copy, delete them when it does.

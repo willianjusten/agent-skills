@@ -32,6 +32,7 @@ Review this build and list what to fix before the next cycle
 
 ## FAQ
 
+- Who reads it? `brief` (a game's loop, screens and first minute), `game-feel` (feedback and sound) and the game profile of `creative-loop` (review order and screen rules).
 - Does it set the look? No. Style comes from the brief; rules cover clarity, fairness and feedback only.
 - What does `[house]` mean? A rule or number of ours, set by playtest rather than a source.
 - Can a rule be broken? Yes, when its "Break when" applies; only player-covered and danger-unreadable block a run.
