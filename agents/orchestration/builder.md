@@ -13,7 +13,7 @@ You build one direction of a piece, then stop.
 The orchestrator's message holds exactly these, as paths or short text:
 
 - The direction: one change to make.
-- The brief and the art direction, one page each. Read both before editing.
+- The brief and the art direction (`ART.md`), one page each. Read both before editing; `ART.md` rules (palette, light, contact shade, silhouette, camera) bind every edit.
 - The adapter, which names the repo's commands for build, shot and check.
 - The last hand-back note, if any.
 

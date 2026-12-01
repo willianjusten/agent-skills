@@ -1,6 +1,6 @@
 #!/bin/bash
 # The brief template stays one page and carries the run contract sections; ideation agrees
-# them and the loop reads a structured prompt as the contract. Ticket 11 extends the page cap to ART.md.
+# them and the loop reads a structured prompt as the contract.  The ART.md page cap is in art-direction.test.sh.
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/lib.sh"
