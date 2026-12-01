@@ -178,4 +178,20 @@ else
   fail "install deletes a store directory not in the lock and says why" "$install_output"
 fi
 
+# The four real role agents install too: copy them into the fixture and link them into a fresh HOME.
+mkdir -p "$fixture/agents/orchestration"
+cp "$REPO_ROOT"/agents/orchestration/*.md "$fixture/agents/orchestration/"
+real_home="$work/real-home"
+mkdir -p "$real_home"
+install_output=$(HOME="$real_home" SPOKE_DIR="$spoke" "$fixture/install.sh" 2>&1)
+missing_roles=""
+for role in builder reviewer scout merger; do
+  [ -L "$real_home/.claude/agents/$role.md" ] && [ "$(readlink "$real_home/.claude/agents/$role.md")" = "$fixture/agents/orchestration/$role.md" ] || missing_roles="$missing_roles $role"
+done
+if [ -z "$missing_roles" ]; then
+  pass "install links the four real role agents into ~/.claude/agents"
+else
+  fail "install links the four real role agents into ~/.claude/agents" "not linked:$missing_roles"$'\n'"$install_output"
+fi
+
 [ "$failures" -eq 0 ] || exit 1
