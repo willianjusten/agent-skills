@@ -6,23 +6,9 @@
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/lib.sh"
 
-# Allowlist: files that are coupled to the lab today. Paths are relative to the
-# repo root. Remove a line when the file is decoupled; never add one.
-LAB_COUPLED_ALLOWLIST="
-skills/game/game-feel/README.md
-skills/game/game-feel/SKILL.md
-skills/game/game-feel/references/audio.md
-skills/orchestration/creative-loop/SKILL.md
-skills/orchestration/creative-loop/references/adapter-lab.json
-skills/orchestration/creative-loop/references/attempts.md
-skills/orchestration/creative-loop/references/hand-off.md
-skills/orchestration/creative-loop/references/profile-experiment.md
-skills/orchestration/creative-loop/references/profile-game.md
-skills/orchestration/creative-loop/references/ui-pass.md
-skills/product/brief/SKILL.md
-skills/product/brief/references/brief-template.md
-skills/realtime/three-tsl/SKILL.md
-"
+# Allowlist: empty. Every skill is decoupled from the lab, so any hit fails. Paths
+# would be relative to the repo root; never add one.
+LAB_COUPLED_ALLOWLIST=""
 
 LAB_PACKAGES='audio|boundaries|debug|deploy|effects|engine|experiment|game|input|look|scaffold|tools|ui|verify'
 LAB_SCRIPTS='asset|shot|check|verify|record|og|create-app|build:site'

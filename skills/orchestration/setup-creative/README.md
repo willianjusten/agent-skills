@@ -32,5 +32,5 @@ Set this repo up for the creative loop
 
 ## FAQ
 
-- Does the lab need it? No, the loop has the lab's commands built in.
+- Does a repo that ships its own adapter need it? No, `.claude/creative.json` is all the loop reads.
 - Can I run it again? Yes, it shows the current adapter and changes only what you ask.

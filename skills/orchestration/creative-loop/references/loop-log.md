@@ -61,7 +61,7 @@ Stop input (Claude Code hooks docs, Stop): common fields `session_id`, `transcri
 | An unchecked direction exists | block with the first one |
 | Every direction checked | block with the review-cycle instruction |
 
-The loop breaker compares a checksum of the log plus `git status` and `git diff` of the repo that holds the log (the lab worktree, which is not the session folder), ignoring `.loop-active*`. It is kept in `.loop-active.state` next to the marker.
+The loop breaker compares a checksum of the log plus `git status` and `git diff` of the repo that holds the log (the run worktree, which is not the session folder), ignoring `.loop-active*`. It is kept in `.loop-active.state` next to the marker.
 
 User interrupts: the Claude Code hooks reference says Stop "does not run if the stoppage occurred due to a user interrupt", and the Stop input has no interrupt field. So an interrupted turn never reaches the hook, and nothing needs implementing for "the user has not interrupted". The user can also end a run by deleting the marker.
 

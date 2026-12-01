@@ -1,6 +1,6 @@
 # Directions sources
 
-The run's directions come from one of three places. Ask the user which one at the start, with the adapter's `directions` as the recommended answer (lab: the brief); unattended, take it and log `Default: directions from <source>`. The brief stays the source of pillars, Not this and the done condition whatever the list comes from.
+The run's directions come from one of three places. Ask the user which one at the start, with the adapter's `directions` as the recommended answer; unattended, take it and log `Default: directions from <source>`. The brief stays the source of pillars, Not this and the done condition whatever the list comes from.
 
 ## Building the list
 

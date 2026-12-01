@@ -38,8 +38,8 @@ assert_text "blocked stops need tool calls" '8 consecutive blocked stops'
 assert_text "defaults are logged when unattended" 'Default: '
 [ -f "$SKILL_DIR/references/loop-log.md" ] && pass "ships the loop log reference" || fail "ships the loop log reference"
 assert_text "links the log format reference" 'references/loop-log.md'
-assert_text "hand-off runs verify" 'pnpm verify' "$SKILL_DIR/references/hand-off.md"
-assert_text "hand-off runs record" 'pnpm record' "$SKILL_DIR/references/hand-off.md"
+assert_text "hand-off runs verify" 'then .verify.' "$SKILL_DIR/references/hand-off.md"
+assert_text "hand-off runs record" 'checkSlow., .record., then .verify.' "$SKILL_DIR/references/hand-off.md"
 assert_text "hand-off sends files" 'SendUserFile' "$SKILL_DIR/references/hand-off.md"
 assert_text "hand-off notifies" 'PushNotification' "$SKILL_DIR/references/hand-off.md"
 assert_text "hand-off gives play links" 'Play it' "$SKILL_DIR/references/hand-off.md"
@@ -53,7 +53,7 @@ assert_text "slow checks and article default off" 'slow checks and the run artic
 assert_text "hand-off skips slow gates without the flag" 'without it skip those three' "$SKILL_DIR/references/hand-off.md"
 assert_text "hand-off skips the article without the flag" 'Only with .--article.' "$SKILL_DIR/references/hand-off.md"
 assert_text "site profile runs checkSlow only with the flag" 'With .--slow-checks., run .checkSlow.' "$SKILL_DIR/references/profile-site.md"
-assert_text "UI pass reads the check ui shots" 'check/ui/' "$SKILL_DIR/references/ui-pass.md"
+assert_text "UI pass reads the check's screens sheet" 'screens sheet' "$SKILL_DIR/references/ui-pass.md"
 assert_text "UI pass fixes ui layout FAILs" 'ui layout. FAIL' "$SKILL_DIR/references/ui-pass.md"
 assert_text "UI pass holds screens to game-design ui-ux" 'game-design.*ui-ux.md' "$SKILL_DIR/references/ui-pass.md"
 UIUX="$REPO_ROOT/skills/game/game-design/references/ui-ux.md"

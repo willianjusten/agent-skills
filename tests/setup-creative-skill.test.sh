@@ -15,7 +15,7 @@ SKILL="$SKILL_DIR/SKILL.md"
 assert_text() { # <name> <pattern> [file]
   if grep -qiE -- "$2" "${3:-$SKILL}"; then pass "$1"; else fail "$1" "missing: $2"; fi
 }
-assert_text "the lab needs no setup" 'named .lab., say the loop uses its built-in lab adapter and stop'
+if grep -qiE 'built-in lab|named .lab.' "$SKILL" "$SKILL_DIR/README.md"; then fail "setup knows no lab special case"; else pass "setup knows no lab special case"; fi
 assert_text "reads the old adapter name too" 'creative-loop\.json'
 assert_text "writes the adapter file" '\.claude/creative\.json'
 assert_text "follows the loop's adapter reference" 'creative-loop. .references/adapter.md'

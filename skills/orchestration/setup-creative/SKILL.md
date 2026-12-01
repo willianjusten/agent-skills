@@ -9,7 +9,7 @@ metadata:
 
 # Setup Creative Loop
 
-Makes `creative-loop` runnable in a repo that is not the lab. The adapter format is the loop's own: read `creative-loop` `references/adapter.md` first; it wins over anything here.
+Makes `creative-loop` runnable in a repo with no adapter yet. The adapter format is the loop's own: read `creative-loop` `references/adapter.md` first; it wins over anything here.
 
 ## Rules for every run
 
@@ -21,7 +21,7 @@ Makes `creative-loop` runnable in a repo that is not the lab. The adapter format
 
 ```text
 Progress:
-- [ ] 1 Lab or existing adapter
+- [ ] 1 Existing adapter
 - [ ] 2 Repo read
 - [ ] 3 Answers from the user
 - [ ] 4 Commands mapped, scripts added
@@ -30,7 +30,7 @@ Progress:
 - [ ] 7 Report
 ```
 
-**1. Lab or existing adapter.** If the root `package.json` is named `lab`, say the loop uses its built-in lab adapter and stop. If `.claude/creative.json` exists, or only the old `.claude/creative-loop.json` does, show it, ask what to change, and continue from step 4 with only those fields; an old file is rewritten as `.claude/creative.json` in step 5 and the old one is removed. Done when you know whether to write a new adapter.
+**1. Existing adapter.** If `.claude/creative.json` exists, or only the old `.claude/creative-loop.json` does, show it, ask what to change, and continue from step 4 with only those fields; an old file is rewritten as `.claude/creative.json` in step 5 and the old one is removed. Done when you know whether to write a new adapter.
 
 **2. Read the repo.** Collect what step 3 and 4 need, from files, not guesses: the package scripts (or Makefile or task runner), `CLAUDE.md` or `AGENTS.md` conventions, the issue tracker the repo uses (its agent docs, for example `docs/agents/issue-tracker.md`), every `BRIEF.md` (`git ls-files '*BRIEF.md'`), the dev command, its port and whether a server already answers there, a ready signal the page sets (a `data-*` attribute or element that appears when it has loaded), any screenshot, e2e or visual-check script, and whether `playwright` is a dependency. Details per field: [references/mapping.md](references/mapping.md). Done when each adapter field has a candidate or is marked missing.
 

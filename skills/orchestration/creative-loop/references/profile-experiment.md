@@ -1,6 +1,6 @@
 # Profile: experiment
 
-Used when the adapter's `profile` is `experiment` (lab: an app under `apps/experiments/`): an animated or interactive piece that is watched or played with, not won. No game rules apply.
+Used when the adapter's `profile` is `experiment` (an experiment): an animated or interactive piece that is watched or played with, not won. No game rules apply.
 
 ## First direction
 
@@ -9,7 +9,7 @@ The hero visual on screen and moving: two shots about a second apart that differ
 ## Each direction
 
 - When something reacts to input or time, its response is visible within the same frame window the brief names; name in the cycle line what reacts and how.
-- Sound only when the brief asks for it; then build it with the lab's audio mixer and synth recipes, and say in the cycle line that it has not been heard.
+- Sound only when the brief asks for it; then synthesise it in code (no samples) with the repo's audio setup or a small mixer of your own, and say in the cycle line that it has not been heard.
 
 ## Review cycle
 
