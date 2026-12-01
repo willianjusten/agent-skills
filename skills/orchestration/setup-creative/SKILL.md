@@ -9,7 +9,7 @@ metadata:
 
 # Setup Creative Loop
 
-Makes `creative-loop` runnable in a repo that is not the lab. The adapter format is the loop's own: read `creative-loop` `references/adapter.md` first; it wins over anything here.
+Makes `creative-loop` runnable in a repo that is not the lab. It is for an existing repo, whose commands it asks about; a new piece in an empty folder needs no setup, because `/creative-loop` scaffolds and writes the adapter itself. The adapter format is the loop's own: read `creative-loop` `references/adapter.md` first; it wins over anything here.
 
 ## Rules for every run
 

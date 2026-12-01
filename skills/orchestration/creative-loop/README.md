@@ -30,6 +30,7 @@ flowchart LR
 /creative-loop apps/fog/BRIEF.md --mode overnight --budget 8h
 /creative-loop apps/fog/BRIEF.md --ask never
 /creative-loop a game about tides --budget 20cycles
+/creative-loop a one-file shader toy about rain (in an empty folder: scaffolds itself)
 /creative-loop a game about tides --attempts 3 --mode overnight --budget 8h
 /creative-loop docs/world/BRIEF.md --mode overnight --budget 8h
 /creative-loop docs/world/BRIEF.md --budget 8h --slow-checks --article
@@ -48,6 +49,7 @@ The lab monorepo, or a repo set up with `/setup-creative`; the Stop hook install
 - Does overnight merge or push? Never; it also never deploys, deletes branches or spends money.
 - What if nobody answers? Defaults are taken and logged under Notes.
 - Where do I steer a running loop? Add a line under `## Notes` in `LOOP.md`.
+- Does it work in an empty folder? Yes: once the brief fixes the stack it scaffolds a Vite or single-HTML starter, writes the adapter and dry-runs it. A single-HTML piece has no `package.json`; its shot script uses a tool cache in the home folder.
 - Does it work outside the lab? Yes, after `/setup-creative` writes `.claude/creative.json` for the repo.
 - Do game rules apply to a site? No, only the game profile loads them.
 - Does it touch tickets? It sets met `.scratch/` tickets to `done` and closes met GitHub issues at hand-off, with a comment; nothing else.
