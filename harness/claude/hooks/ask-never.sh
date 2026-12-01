@@ -20,23 +20,15 @@ session_id=$(jq -r '.session_id // empty' <<<"$input")
 [ -n "$cwd" ] && [ -d "$cwd" ] || exit 0
 jq -e '(.tool_input.questions // []) | length > 0' >/dev/null 2>&1 <<<"$input" || exit 0
 
-run_dir=$(cd "$cwd" && pwd -P)
-home_dir=$(cd "${HOME:-/}" 2>/dev/null && pwd -P)
-while [ ! -f "$run_dir/.loop-active" ]; do
-  run_dir=$(dirname "$run_dir")
-  [ "$run_dir" = "/" ] || [ "$run_dir" = "$home_dir" ] && exit 0
-done
-[ "$run_dir" = "$home_dir" ] && exit 0
-marker="$run_dir/.loop-active"
+. "$(dirname "$0")/loop-lib.sh" 2>/dev/null || exit 0
+loop_find_run "$cwd" || exit 0
 
 marker_session=$(jq -r '.session_id // empty' "$marker" 2>/dev/null) || exit 0
 [ -n "$marker_session" ] && [ "$marker_session" = "$session_id" ] || exit 0
-log_path=$(jq -r '.log // empty' "$marker" 2>/dev/null)
-[ -n "$log_path" ] || exit 0
-case "$log_path" in /*) ;; *) log_path="$run_dir/$log_path" ;; esac
+loop_log_path || exit 0
 [ -r "$log_path" ] && [ -w "$log_path" ] || exit 0
 
-header() { sed -n "s/^$1:[[:space:]]*//p" "$log_path" | head -1; }
+header() { loop_header "$1"; }
 [ "$(header Ask | tr '[:upper:]' '[:lower:]')" = "never" ] || exit 0
 [ "$(header Status | tr '[:upper:]' '[:lower:]')" = "running" ] || exit 0
 

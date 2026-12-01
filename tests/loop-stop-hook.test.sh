@@ -171,4 +171,33 @@ echo '{"log": "'"$run"'/loop.md"}' >"$fake_home/.loop-active"
 home_output=$(jq -n --arg cwd "$fake_home/proj" '{session_id: "s1", cwd: $cwd}' | HOME="$fake_home" LOOP_NOW="$now" bash "$HOOK" 2>&1)
 [ -z "$home_output" ] && pass "ignores a marker at HOME" || fail "ignores a marker at HOME" "$home_output"
 
+# An unapplied `Answer:` under ## Open items becomes an unchecked direction, once, and is marked applied.
+{
+  echo "# Loop: sample"
+  echo "Started: 2026-06-01T11:00:00Z"
+  echo "Budget: 45 minutes, ends 2026-06-01T12:45:00Z"
+  echo "Status: running"
+  echo
+  echo "## Directions"
+  echo "- [x] done one"
+  echo
+  echo "## Cycles"
+  echo "- 1 2026-06-01T11:10:00Z first pass"
+  echo
+  echo "## Open items"
+  echo "- Question: Which palette? Assumed: Warm. Reply under it with \`Answer: <text>\` to change it."
+  echo "  Answer: use the cold palette"
+  echo "- Question: Add music? Assumed: Yes. Reply under it with \`Answer: <text>\` to change it."
+  echo "  Answer: already handled (applied)"
+} >"$run/loop.md"
+start_run
+expect_block "an answer becomes the next direction" "use the cold palette"
+added_directions=$(awk '/^## /{in_d = ($0 == "## Directions"); next} in_d' "$run/loop.md" | grep -c '^- \[ \] use the cold palette (answer to: Which palette?)$')
+[ "$added_directions" -eq 1 ] && pass "the answer is one unchecked direction naming its question" || fail "the answer is one unchecked direction naming its question" "$(cat "$run/loop.md")"
+grep -qF "  Answer: use the cold palette (applied)" "$run/loop.md" && pass "the answer line is marked applied" || fail "the answer line is marked applied" "$(cat "$run/loop.md")"
+if grep -q "already handled" "$run/loop.md" && ! grep -q "answer to: Add music" "$run/loop.md"; then pass "an already applied answer is not added again"; else fail "an already applied answer is not added again" "$(cat "$run/loop.md")"; fi
+rm -f "$run/.loop-active.state"
+run_hook
+[ "$(grep -c 'use the cold palette (answer' "$run/loop.md")" -eq 1 ] && pass "a second stop does not add the answer twice" || fail "a second stop does not add the answer twice" "$(cat "$run/loop.md")"
+
 [ "$failures" -eq 0 ] || exit 1

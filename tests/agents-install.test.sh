@@ -90,6 +90,16 @@ else
   fail "the loop-stop hook is linked into ~/.claude/hooks" "$(ls -la "$home/.claude/hooks" 2>&1)"
 fi
 
+for linked_file in hooks/loop-lib.sh hooks/ask-never.sh scripts/cost-report; do
+  source_file="${linked_file/hooks\//harness/claude/hooks/}"
+  source_file="${source_file/scripts\//scripts/}"
+  if [ -L "$home/.claude/$linked_file" ] && [ "$(readlink "$home/.claude/$linked_file")" = "$fixture/$source_file" ]; then
+    pass "$linked_file is linked into ~/.claude"
+  else
+    fail "$linked_file is linked into ~/.claude" "$(ls -la "$home/.claude/$(dirname "$linked_file")" 2>&1)"
+  fi
+done
+
 linked_agent="$home/.claude/agents/sample-builder.md"
 if [ -L "$linked_agent" ] && [ "$(readlink "$linked_agent")" = "$fixture/agents/realtime/sample-builder.md" ]; then
   pass "a personal agent is linked into ~/.claude/agents"
