@@ -22,7 +22,7 @@ JSON
 cat > "$HOME/.cache/piece-tools/node_modules/playwright/index.js" <<'JS'
 const fs = require("node:fs");
 const tab = { on() {}, goto: async () => {}, waitForSelector: async () => {}, waitForTimeout: async () => {}, screenshot: async ({ path }) => fs.writeFileSync(path, "png") };
-exports.chromium = { launch: async () => ({ newContext: async () => ({ newPage: async () => tab }), close: async () => {} }) };
+exports.chromium = { launch: async () => ({ newContext: async () => ({ newPage: async () => tab, close: async () => {} }), close: async () => {} }) };
 JS
 
 # Stub npm: install makes node_modules, `run dev` serves on the given port, other scripts pass.

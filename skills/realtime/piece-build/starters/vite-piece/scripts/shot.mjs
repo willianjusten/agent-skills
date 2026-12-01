@@ -115,7 +115,8 @@ async function main() {
   const shots = [];
 
   async function shoot(seconds, width, height, view, label) {
-    const tab = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    const context = await browser.newContext({ viewport: { width, height } });
+    const tab = await context.newPage();
     const problems = [];
     tab.on("pageerror", (error) => problems.push(String(error)));
     tab.on("console", (message) => message.type() === "error" && problems.push(message.text()));
@@ -128,7 +129,7 @@ async function main() {
     await tab.waitForTimeout(SETTLE_MS);
     const file = join(options.out, `${label}.png`);
     await tab.screenshot({ path: file });
-    await tab.context().close();
+    await context.close();
     problems.forEach((problem) => failures.push(`${file}: ${problem}`));
     return file;
   }
