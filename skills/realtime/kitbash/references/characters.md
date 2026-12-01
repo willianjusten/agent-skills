@@ -2,7 +2,9 @@
 
 ## Pack models
 
-- Prefer a rigged model whose clips fit the states you need; play them (`asset-pipeline` step 6). A model that moves without its clips is a defect.
+- Prefer a rigged model whose clips fit the states you need; play them (`asset-pipeline` step 6). A model that moves without its clips is a defect; a rigged enemy that only slides reads as fixed.
+- Pick by theme first, then palette and readability: a space piece gets space models, never farm animals recoloured. Hold the contact sheet against the brief's references before fetching.
+- A pack model with its own character (a hooded cartoon runner, white and yellow sci-fi props) is not a fit just because its kit is named for the genre. A neutral rigged body restyled in code to the references is preferred.
 - Unify scale: height in world units from the unit the scene uses, measured with `Box3`, origin at the feet.
 - Mix parts across models only when they share a skeleton or attach rigidly (hat, tool, backpack on a named bone or socket).
 
