@@ -45,6 +45,12 @@ assert_text "hand-off notifies" 'PushNotification' "$SKILL_DIR/references/hand-o
 assert_text "hand-off gives play links" 'Play it' "$SKILL_DIR/references/hand-off.md"
 assert_text "hand-off links demo and tune" '\?demo=1., .\?tune' "$SKILL_DIR/references/hand-off.md"
 assert_text "hand-off forbids merge, push, deploy, delete" 'not merge, push, deploy or delete' "$SKILL_DIR/references/hand-off.md"
+assert_text "hand-off lists assets that are not CC0 or CC BY" 'Assets to review.*assets.mjs report|assets.mjs. report' "$SKILL_DIR/references/hand-off.md"
+assert_text "hand-off lists the phone test as a to-do" 'Phone test.*to-do|to-do.*phone' "$SKILL_DIR/references/hand-off.md"
+assert_text "hand-off reports cost" 'cost-report' "$SKILL_DIR/references/hand-off.md"
+assert_text "cost never stops a run" 'never (stops|ends|blocks) a run' "$SKILL_DIR/references/hand-off.md"
+assert_text "hand-off points to retro" '/retro' "$SKILL_DIR/references/hand-off.md"
+if grep -qiE 'lessons? (step|file|section)|## Lessons' "$SKILL" "$SKILL_DIR"/references/*.md; then fail "loop has no lessons step of its own"; else pass "loop has no lessons step of its own"; fi
 
 assert_text "review cycle runs the UI pass" 'run the UI pass'
 assert_text "slow checks are opt-in" '\[--slow-checks\]'
