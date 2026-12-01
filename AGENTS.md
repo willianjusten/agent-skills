@@ -13,6 +13,7 @@ Conventions for working in this repository. This file is for agents editing the 
 | `scopes.json` | this repo | yes: one line per vendored skill |
 | `harness/` | this repo | yes: linked into `~/.claude`, so edits apply immediately |
 | `dist/` | `install.sh` | no: generated, gitignored |
+| `scripts/` | this repo | yes: `cost-report` reads session transcripts and prints the cost report; test in `tests/cost-report.test.sh` |
 | `docs/images/` | this repo | yes: SVG diagrams for the root README, light and dark via `prefers-color-scheme` |
 | `.scratch/` | anyone | free-form notes, gitignored |
 
