@@ -29,12 +29,12 @@ flowchart TD
 | Ideation | the `ideation` skill, with you | `PITCH.md` with your `Approved by` line |
 | Art direction | the `art-direction` skill, with you | `ART.md`: palette, light, contact shade, silhouette, camera, criteria |
 | Brief | the `brief` skill, with you | `BRIEF.md`: promise, pillars, Not this, features with checks, demo mode, run contract |
-| Scaffold | `/creative-loop` | a run branch and worktree, an app from `pnpm create-app`; outside the lab, the existing piece on its branch |
+| Scaffold | `/creative-loop` | a run branch and worktree, the adapter's `scaffold` output, or the existing piece on its branch |
 | Inner loop | the agent | one commit and one `## Cycles` line per green direction |
 | Outer loop | the Stop hook | the next direction, or a review cycle, each time the agent tries to stop early |
 | Overnight | the same loop, `--mode overnight` | a larger budget and no merge, push or deploy |
 | Attempts | `--attempts 2` or `3` | parallel builds of one brief and a stacked video to pick from |
-| Delivery | the agent | the adapter's `check`, `summary.md`, met tickets closed; `record` and `verify` (lab: `pnpm ...`) with `--slow-checks`, a run article with `--article` |
+| Delivery | the agent | the adapter's `check`, `summary.md`, met tickets closed; `record` and `verify` with `--slow-checks`, a run article with `--article` |
 | Hand-off | the agent | the summary on your phone (video and contact sheet when `record` ran); the branch waits |
 
 ## 1. Ideation
@@ -59,11 +59,11 @@ The `brief` skill turns the pitch into a one-page `BRIEF.md` and shows you the p
 /creative-loop PITCH.md --budget 45m --mode review
 ```
 
-Arguments: `<pitch, brief path or idea> [--budget 45m | 8h | 20cycles] [--mode review|overnight] [--attempts 1..3] [--lab <path>] [--app <name>] [--slow-checks] [--article]`. An argument or answer that is missing gets a default, logged as `Default: ...` under `## Notes`: mode `review`, 45 minutes (review) or 8 hours (overnight), the repo's adapter (the lab's commands when the repo is the lab or a new piece goes to the lab next to it), an app name taken from the pitch, and slow checks and the run article off.
+Arguments: `<pitch, brief path or idea> [--budget 45m | 8h | 20cycles] [--mode review|overnight] [--attempts 1..3] [--repo <path>] [--app <name>] [--slow-checks] [--article]`. An argument or answer that is missing gets a default, logged as `Default: ...` under `## Notes`: mode `review`, 45 minutes (review) or 8 hours (overnight), the repo's adapter, an app name taken from the pitch, and slow checks and the run article off.
 
 Two opt-in flags cover the parts that take minutes, so a run spends its budget on the piece: `--slow-checks` runs the adapter's `checkSlow` in review cycles and `verify` and `record` at hand-off (on a site, often a full browser performance pass of ten minutes or more); `--article` saves a frame per cycle and publishes the run article, a private artifact page with the frames, time and token cost. Without them the per-cycle `check` is the only gate, no artifact is published, and the summary names the commands to run yourself, usually at the end of a bigger loop. Asking for either one in the conversation works too.
 
-The skill never works on the default branch. It runs `git worktree add -b loop/<app> <lab-parent>/<lab-dirname>-<app> HEAD` from the lab, `pnpm install --frozen-lockfile --offline`, then `pnpm create-app game|experiment <app>`, copies the brief to `apps/<category>/<app>/BRIEF.md` and commits the scaffold. `pnpm check <app>` must pass on the untouched template.
+The skill never works on the default branch. It runs `git worktree add -b loop/<app> <repo-parent>/<repo-dirname>-<app> HEAD` from the repo, the adapter's `install`, then its `scaffold` when the piece is new, copies the brief to the adapter's `brief` path and commits the scaffold. `check` must pass on the untouched template.
 
 `scripts/start-run.sh --app-dir <worktree>/apps/<category>/<app> --budget <budget> --mode <mode> --title <title>` then fills `LOOP.md` (header and directions from the brief, or from GitHub issues or `.scratch/` tickets with `--directions-from`), writes `.loop-active` in the folder the session started in and ignores `.loop-active*` in git. Format of the log: [loop-log.md](../skills/orchestration/creative-loop/references/loop-log.md).
 
@@ -101,9 +101,9 @@ The same loop with a larger budget. Rules: never merge, push, deploy, delete a b
 /creative-loop BRIEF.md --attempts 3 --budget 45m
 ```
 
-Two or three independent builds of the same brief. `scripts/plan-attempts.sh --lab <lab> --app <app> --attempts <n>` prints one line per attempt with its branch `loop/<app>-<run-id>-<letter>` and worktree. Each attempt is a background subagent in its own worktree with its own `LOOP.md` (`start-run.sh ... --attempts <n> --no-marker`, because the Stop hook does not drive subagents). Your session is the outer loop for each: when an attempt reports early, it sends the next direction from that attempt's log until its budget is spent.
+Two or three independent builds of the same brief. `scripts/plan-attempts.sh --repo <repo> --app <app> --attempts <n>` prints one line per attempt with its branch `loop/<app>-<run-id>-<letter>` and worktree. Each attempt is a background subagent in its own worktree with its own `LOOP.md` (`start-run.sh ... --attempts <n> --no-marker`, because the Stop hook does not drive subagents). Your session is the outer loop for each: when an attempt reports early, it sends the next direction from that attempt's log until its budget is spent.
 
-When all are done, `pnpm record <path-a> <path-b> [<path-c>]` writes one stacked video. In review mode you pick in the conversation; in overnight mode the pick waits for morning. The agent never picks for you, never merges and never deletes the other worktrees or branches. After the pick the run continues in that attempt alone, with the hook driving as in a single run.
+When all are done, the adapter's `record`, given the attempt folders, writes one stacked video. In review mode you pick in the conversation; in overnight mode the pick waits for morning. The agent never picks for you, never merges and never deletes the other worktrees or branches. After the pick the run continues in that attempt alone, with the hook driving as in a single run.
 
 ## 9. Delivery and hand-off
 
@@ -116,9 +116,9 @@ Once the hook lets the agent stop, it follows `references/hand-off.md` of the sk
 5. Close the GitHub tickets the run met, with a comment naming the commits.
 6. Stop. Nothing is merged, pushed or deployed; the branch waits for you.
 
-## Outside the lab
+## Setting up a repo
 
-Run `/setup-creative` once in the repo. It writes `.claude/creative.json`, the adapter that names the repo's `shot`, `check`, `verify` and `record` commands, its profile (`game`, `experiment` or `site`) and its default directions source, and adds any shot or record script the repo lacks. Then `/creative-loop <brief path>` works there: on a branch other than the default it runs in place, the hook and the log work unchanged, and attempts mode stays lab-only. Format: [adapter.md](../skills/orchestration/creative-loop/references/adapter.md).
+Run `/setup-creative` once in the repo. It writes `.claude/creative.json`, the adapter that names the repo's `shot`, `check`, `verify` and `record` commands, its profile (`game`, `experiment` or `site`) and its default directions source, and adds any shot or record script the repo lacks. Then `/creative-loop <brief path>` works there: on a branch other than the default it runs in place, the hook and the log work unchanged, and attempts mode works through the adapter too. Format: [adapter.md](../skills/orchestration/creative-loop/references/adapter.md).
 
 ## Naming siblings
 

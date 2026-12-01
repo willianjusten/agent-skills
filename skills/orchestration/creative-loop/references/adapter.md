@@ -1,6 +1,6 @@
 # Adapter
 
-The adapter names a repo's commands, so the loop runs the same way in the lab, a site or any app with a page to look at. It is JSON at `.claude/creative.json` in the repo root; every skill that needs a repo fact reads this one file. `setup-creative` writes it; the lab needs none, it uses [adapter-lab.json](adapter-lab.json).
+The adapter names a repo's commands, so the loop runs the same way in a game repo, a site or any app with a page to look at. It is JSON at `.claude/creative.json` in the repo root; every skill that needs a repo fact reads this one file. `setup-creative` writes it, or the repo ships its own (a monorepo with its own build scripts keeps the file next to them).
 
 ## Finding it
 
@@ -8,10 +8,8 @@ In order, first match wins:
 
 1. `.claude/creative.json` in the current repo's root.
 2. `.claude/creative-loop.json` in the current repo's root: the old name, read as a fallback so a repo set up before the rename needs no edit. `/setup-creative` rewrites it under the new name.
-3. The current repo's root `package.json` is named `lab`, or `--lab <path>` was given: [adapter-lab.json](adapter-lab.json) for that lab.
-4. The input is a bare idea or a pitch (a new piece) and a `lab` checkout sits next to the current repo: [adapter-lab.json](adapter-lab.json) for that lab.
-5. None, and the folder is empty (only a brief or pitch file, `.git` or `.claude`) and the input is a bare idea, a pitch or a brief: start in the empty folder. Once the brief has fixed the stack, `scripts/scaffold-piece.sh` copies the starter, writes the adapter and dry-runs it (the loop's step 3).
-6. None, in a folder that already has files: stop and tell the user to run `/setup-creative` in this repo first. This is the one start-up question that is not defaulted, because a run without commands cannot check anything.
+3. None, and the folder is empty (only a brief or pitch file, `.git` or `.claude`) and the input is a bare idea, a pitch or a brief: start in the empty folder. Once the brief has fixed the stack, `scripts/scaffold-piece.sh` copies the starter, writes the adapter and dry-runs it (the loop's step 3).
+4. None, in a folder that already has files: stop and tell the user to run `/setup-creative` in this repo first. This is the one start-up question that is not defaulted, because a run without commands cannot check anything.
 
 Log which one was used as `Default: adapter <path>`.
 

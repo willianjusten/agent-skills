@@ -1,6 +1,6 @@
 # Creative Loop
 
-Runs one game, experiment or site piece from a pitch or brief to a checked, recorded build, in your own session, in the lab or any repo set up for it.
+Runs one game, experiment or site piece from a pitch or brief to a checked, recorded build, in your own session, in any repo set up for it.
 
 ## What It Does
 
@@ -17,7 +17,7 @@ flowchart LR
 
 | Phase | Output |
 | ----- | ------ |
-| Adapter | the repo's shot, check, verify and record commands (the lab's by default) and a profile: game, experiment or site |
+| Adapter | the repo's shot, check, verify and record commands  and a profile: game, experiment or site |
 | Branch | `loop/<app>` in its own worktree, or the current branch when the piece already exists |
 | Log | `LOOP.md` header, directions from the brief, GitHub issues or `.scratch/` tickets, `.loop-active` |
 | Cycles | a fresh builder per direction, one commit and one log line per green cycle (builder, model, hand-back, shot), an on-track verdict per direction |
@@ -38,11 +38,11 @@ flowchart LR
 
 ## Output
 
-The run branch with the piece and `LOOP.md`, and the adapter's `out` folder (lab: `.verify/<app>/` with record, check, packet and summary).
+The run branch with the piece and `LOOP.md`, and the adapter's `out` folder.
 
 ## Requirements
 
-The lab monorepo, or a repo set up with `/setup-creative`; the Stop hook installed by `./install.sh`; `jq`; `gh` for a GitHub directions source; and the `ideation`, `brief`, `piece-build`, `game-feel`, `game-design` and `ui-polish` skills.
+A repo set up with `/setup-creative`; the Stop hook installed by `./install.sh`; `jq`; `gh` for a GitHub directions source; and the `ideation`, `brief`, `piece-build`, `game-feel`, `game-design` and `ui-polish` skills.
 
 ## FAQ
 
@@ -50,7 +50,7 @@ The lab monorepo, or a repo set up with `/setup-creative`; the Stop hook install
 - What if nobody answers? Defaults are taken and logged under Notes.
 - Where do I steer a running loop? Add a line under `## Notes` in `LOOP.md`.
 - Does it work in an empty folder? Yes: once the brief fixes the stack it scaffolds a Vite or single-HTML starter, writes the adapter and dry-runs it. A single-HTML piece has no `package.json`; its shot script uses a tool cache in the home folder.
-- Does it work outside the lab? Yes, after `/setup-creative` writes `.claude/creative.json` for the repo.
+- What does a repo need? A `.claude/creative.json` adapter; `/setup-creative` writes it, and a repo that ships one (such as a lab monorepo) needs no setup.
 - Do game rules apply to a site? No, only the game profile loads them.
 - Does it touch tickets? It sets met `.scratch/` tickets to `done` and closes met GitHub issues at hand-off, with a comment; nothing else.
-- Does it run several attempts? In the lab, with `--attempts 2` or `3`: one worktree and subagent per attempt, a stacked video, and you pick.
+- Does it run several attempts? In any repo with an adapter, with `--attempts 2` or `3`: one worktree and subagent per attempt, a stacked video, and you pick.

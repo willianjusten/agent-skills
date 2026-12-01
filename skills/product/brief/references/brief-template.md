@@ -37,7 +37,7 @@ Save as `BRIEF.md`. One page: at most 90 lines, a test asserts it. Engine-neutra
 ## Features
 | Feature | Check | Shown on |
 | ------- | ----- | -------- |
-| <feature> | `pnpm check <app> --<assertion>` or a scripted-run sentence | <screen or HUD it appears on, and what it pushes behind a button there; "none" when it is felt, not shown> |
+| <feature> | a check command line or a scripted-run sentence | <screen or HUD it appears on, and what it pushes behind a button there; "none" when it is felt, not shown> |
 
 ## Demo mode
 <what runs with no input, and how long one full loop takes>
