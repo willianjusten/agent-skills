@@ -131,6 +131,7 @@ link_harness() {
   link_path "$ROOT/harness/claude/statusline-command.sh" "$CLAUDE_HOME/statusline-command.sh"
   link_path "$ROOT/harness/claude/hooks/loop-stop.sh" "$CLAUDE_HOME/hooks/loop-stop.sh"
   link_path "$ROOT/harness/claude/hooks/ask-never.sh" "$CLAUDE_HOME/hooks/ask-never.sh"
+  link_path "$ROOT/harness/claude/hooks/done-rule.py" "$CLAUDE_HOME/hooks/done-rule.py"
   remove_retired_hook_link "$CLAUDE_HOME/hooks/write-scope.sh"
 }
 
