@@ -43,6 +43,7 @@ Save as `BRIEF.md`. One page: at most 90 lines, a test asserts it. Engine-neutra
 <what runs with no input, and how long one full loop takes>
 
 ## Look direction
+<point at ART.md for palette, light and camera; add only what it does not hold>
 <the look in words; palette as hex with a role each; camera and lighting feel>
 Optional named looks, one line each, starting one marked:
 - <look name>: <one line> (start here)

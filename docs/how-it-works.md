@@ -3,13 +3,15 @@
 From a spark of an idea to a delivered build. One agent works in your own session, so every step shows in the terminal. You approve the pitch and the brief; after that the loop runs until its directions and reviews run dry, or its budget is spent.
 
 <p align="center">
-  <img src="images/creative-loop.svg" alt="Ideation and brief, approved by you; then creative-loop scaffolds a run branch and loop log, runs the inner loop edit, shot, look, check, commit, the Stop hook hands back the next direction while budget is left, then hand-off." width="100%">
+  <img src="images/creative-loop.svg" alt="Ideation, art direction and brief, approved by you; then creative-loop scaffolds a run branch and loop log, runs the inner loop edit, shot, look, check, commit, the Stop hook hands back the next direction while budget is left, then hand-off." width="100%">
 </p>
 
 ```mermaid
 flowchart TD
   I[ideation] --> P[/PITCH.md, approved/]
-  P --> B[brief]
+  P --> A[art-direction]
+  A --> AR[/ART.md, approved/]
+  AR --> B[brief]
   B --> BR[/BRIEF.md, approved/]
   BR --> L["/creative-loop"]
   L --> S[run branch and scaffold]
@@ -25,6 +27,7 @@ flowchart TD
 | Step | Who runs it | Output |
 | ---- | ----------- | ------ |
 | Ideation | the `ideation` skill, with you | `PITCH.md` with your `Approved by` line |
+| Art direction | the `art-direction` skill, with you | `ART.md`: palette, light, contact shade, silhouette, camera, criteria |
 | Brief | the `brief` skill, with you | `BRIEF.md`: promise, pillars, Not this, features with checks, demo mode, run contract |
 | Scaffold | `/creative-loop` | a run branch and worktree, an app from `pnpm create-app`; outside the lab, the existing piece on its branch |
 | Inner loop | the agent | one commit and one `## Cycles` line per green direction |
@@ -42,11 +45,15 @@ flowchart TD
 
 The skill interviews you in numbered rounds, each with a recommended answer, and writes `PITCH.md`. Nothing is built until you approve it; only your own approval fills the `Approved by` line. You can skip this step by passing a `PITCH.md` or `BRIEF.md` path to `/creative-loop`.
 
-## 2. Brief
+## 2. Art direction
+
+The `art-direction` skill writes a one-page `ART.md` from the pitch: palette, light and dark separation, contact shade, a silhouette rule, camera rules with the distance solved so the hero fills a stated share of the frame, looks to avoid, and numbered criteria (`C1`, `C2`). Builders read it before every edit and the blind reviewer judges the criteria one by one. You approve it before the brief.
+
+## 3. Brief
 
 The `brief` skill turns the pitch into a one-page `BRIEF.md` and shows you the promise, the Not this list, the cut list and the feature list for approval. Every feature has a check a script or a screenshot can confirm. The brief ends with a run contract: the Next directions list (each `[AFK]` or `[HITL]`, most valuable first, read by the loop line by line), the rules of the piece with the stack, up to three priorities, review views, the target and the run rules.
 
-## 3. Scaffold
+## 4. Scaffold
 
 ```text
 /creative-loop PITCH.md --budget 45m --mode review
@@ -60,7 +67,7 @@ The skill never works on the default branch. It runs `git worktree add -b loop/<
 
 `scripts/start-run.sh --app-dir <worktree>/apps/<category>/<app> --budget <budget> --mode <mode> --title <title>` then fills `LOOP.md` (header and directions from the brief, or from GitHub issues or `.scratch/` tickets with `--directions-from`), writes `.loop-active` in the folder the session started in and ignores `.loop-active*` in git. Format of the log: [loop-log.md](../skills/orchestration/creative-loop/references/loop-log.md).
 
-## 4. Inner loop
+## 5. Inner loop
 
 For each direction, in order:
 
@@ -74,13 +81,13 @@ The profile adds its rules: under `game`, a direction that adds a gameplay event
 
 No model judges taste. The guardrails are scripts that pass or fail; you judge the look from the video.
 
-## 5. Outer loop
+## 6. Outer loop
 
 The Stop hook `harness/claude/hooks/loop-stop.sh` reads `.loop-active`, finds the log and, each time the agent tries to stop before the budget is spent, blocks with the next unchecked direction. When the list is done it asks for a review cycle: fresh shots, the three weakest things a player would notice, fix them. The list, not the clock, decides the end: each review also lists new ideas, which become new directions. A review that finds nothing and no idea worth doing is a dry review; after two in a row with every direction checked the agent sets `Status: done` and the hook lets it stop. The budget is a ceiling, and `Status: stopped` is your early exit.
 
 Claude Code ends a session after 8 consecutive blocked stops with no tool call in between, so every block is answered with tool calls, never prose only. The hook drives only the session `/creative-loop` runs in.
 
-## 6. Overnight
+## 7. Overnight
 
 ```text
 /creative-loop BRIEF.md --mode overnight --budget 8h
@@ -88,7 +95,7 @@ Claude Code ends a session after 8 consecutive blocked stops with no tool call i
 
 The same loop with a larger budget. Rules: never merge, push, deploy, delete a branch or tag, or force anything; spend no money (free, permissively licensed packages only); never read or print `.env*` files; a blocker that survives two tries is an open item, not a night of retries. Nobody answers, so every question gets a default logged as a Notes line. The result waits on the run branch for your review.
 
-## 7. Attempts
+## 8. Attempts
 
 ```text
 /creative-loop BRIEF.md --attempts 3 --budget 45m
@@ -98,7 +105,7 @@ Two or three independent builds of the same brief. `scripts/plan-attempts.sh --l
 
 When all are done, `pnpm record <path-a> <path-b> [<path-c>]` writes one stacked video. In review mode you pick in the conversation; in overnight mode the pick waits for morning. The agent never picks for you, never merges and never deletes the other worktrees or branches. After the pick the run continues in that attempt alone, with the hook driving as in a single run.
 
-## 8. Delivery and hand-off
+## 9. Delivery and hand-off
 
 Once the hook lets the agent stop, it follows `references/hand-off.md` of the skill:
 

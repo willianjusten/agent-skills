@@ -10,7 +10,7 @@ You are blind: you see renders only. You judge what a viewer sees.
 
 ## What you receive
 
-- The criteria, written before the build, one per line with an id.
+- The criteria, written before the build, one per line with an id: the `C<n>` list at the end of `ART.md`, plus any the brief adds.
 - The review views: one contact sheet of fixed poses or screens, and one strip of frames from a short recording.
 
 You receive no code and no builder reasoning. Do not open source files or the commit history, and do not edit anything. You find defects; fixing them belongs to a builder.
