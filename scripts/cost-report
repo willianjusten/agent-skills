@@ -143,7 +143,7 @@ def read_transcript(path, role):
                 continue
             usage = message.get("usage") or {}
             entry = messages.setdefault(
-                message["id"], {"usage": {}, "model": message.get("model"), "ts": stamp, "role": role}
+                message["id"], {"usage": {}, "model": message.get("model"), "ts": stamp, "role": role, "file": path}
             )
             for key, value in usage.items():
                 if isinstance(value, (int, float)) and value > entry["usage"].get(key, 0):
@@ -306,11 +306,49 @@ def render_timing(data):
     return lines
 
 
-# Sections: (json key, build, render). Tickets for review time and the hand-off add entries here.
+def build_reviews(run):
+    """One review is one reviewer transcript: its time runs from its first to its last call."""
+    by_file = {}
+    for call in run["calls"]:
+        if call["role"] == "reviewer":
+            by_file.setdefault(call["file"], []).append(call)
+    rows = []
+    for calls in by_file.values():
+        stamps = [c["ts"] for c in calls if c["ts"]]
+        rows.append({
+            "seconds": round(max(stamps) - min(stamps), 1) if stamps else 0,
+            "calls": len(calls),
+            "cost_usd": sum(c["cost"] for c in calls),
+        })
+    count = len(rows)
+    total_seconds = sum(r["seconds"] for r in rows)
+    total_usd = sum(r["cost_usd"] for r in rows)
+    return {
+        "count": count,
+        "total_seconds": total_seconds,
+        "mean_seconds": total_seconds / count if count else None,
+        "total_usd": total_usd,
+        "mean_usd": total_usd / count if count else None,
+        "rows": rows,
+    }
+
+
+def render_reviews(data):
+    if not data["count"]:
+        return ["Reviews: none"]
+    return [
+        f"Reviews: {data['count']}, {format_duration(data['total_seconds'])} in all "
+        f"({format_duration(data['mean_seconds'])} each), ${data['total_usd']:.2f} in all "
+        f"(${data['mean_usd']:.3f} each)"
+    ]
+
+
+# Sections: (json key, build, render). Ticket 17 adds the hand-off entries here.
 SECTIONS = [
     ("cost", build_cost, render_cost),
     ("context", build_context, render_context),
     ("timing", build_timing, render_timing),
+    ("reviews", build_reviews, render_reviews),
 ]
 
 
