@@ -1,22 +1,36 @@
-# Asset scripts
+# Asset script
 
-Run from the lab root. Every command needs `--app <app directory>` except `pack search` and `pack sheet`. Leave `--level` and `--polish` at their defaults; `--polish polished` only adds mesh and texture compression to `optimize-gltf`. Run `pnpm asset` with no arguments for the current options.
+One script, `scripts/assets.mjs` in this skill's folder, run with `node` from the repo root. It needs Node and no packages; `sheet` needs ffmpeg. With no arguments it lists its commands. Paths come from the adapter; `--repo`, `--assets`, `--manifest` and `--credits` override them.
 
-| Command | Does | Notes |
-| ------- | ---- | ----- |
-| `polyhaven <id> [--resolution 1k]` | Downloads a texture's diffuse, normal and roughness maps through the official API | CC0 |
-| `pack search <pack> [--query "words"] [--kit <slug>] [--animated] [--max-triangles n]` | Lists models in a codepawl GLB pack (`kenney`, `quaternius`, or `owner/dataset`) with kit, triangles, size, license and clips | No `--app` needed. Index pinned to the dataset revision and cached |
-| `pack sheet <pack> --out <png> [search options]` | Contact sheet of up to 24 thumbnails, legend in reading order | Needs ffmpeg. Read the PNG to pick |
-| `pack fetch <pack>:<model id> --id <asset id> --role <role>` | Web-tier GLB into `public/assets/models/<id>.glb`, pivot and materials fixed, checked, recorded | Records the row's own license and credit; deletes a model that fails its role. Prints the clips (name and seconds) or "no clips". An id already in the manifest is refused without `--replace` |
-| `check-glb <asset id> --role <role> [--fix]` | Pivot, unlit materials, triangle budget and height of a recorded model | Roles: character, enemy, weapon, prop, tile, environment. Prints the clips or "no clips". Exits 1 on an error |
-| `ambientcg <id> [--resolution 1K]` | Downloads an ambientCG material zip and unpacks the same three maps | CC0 |
-| `polyhaven-model <id> [--resolution 1k]` | Poly Haven model packed into one GLB | CC0 |
-| `optimize-gltf <asset id>` | gltf-transform optimize of a recorded model, saved as `<id>-optimized` | Dedups and prunes; `--polish polished` adds meshopt and webp compression |
+| Command | Does |
+| ------- | ---- |
+| `search <pack> [words] [--kit k] [--animated] [--max-triangles n]` | Lists models of a pack (`kenney`, `quaternius` or `owner/dataset`) with triangles, license and clips |
+| `sheet <pack> [words] --out <png>` | Contact sheet of up to 24 thumbnails and a legend in reading order. Read the PNG to pick |
+| `fetch <pack>:<model id> --id <asset id> --role <role> [--replace]` | Copies the model into `<assets>/models/<id>.glb` and records it with the row's own license. Refuses an id already in the manifest without `--replace` |
+| `polyfork search [words] [--kit k] [--max-triangles n]` | Searches the polyfork catalog |
+| `polyfork fetch <asset id> --id <asset id> --role <role>` | One GLB from polyfork, recorded with its license and credit line |
+| `polyfork key` | Says whether `POLYFORK_API_KEY` came from the environment or the home file, or is missing, and warns when the file is readable by other users. Never prints the value |
+| `import <file> --id <id> --license <text> --origin <url> [--author a] [--title t] [--role r]` | Manual import for sources that forbid scripts; refuses an import without license and origin |
+| `credits` | Regenerates the credits file from the manifest |
+| `report` | Lists assets that are neither CC0 nor CC BY |
 
-In a `code-only` app (`"assetMode": "code-only"` in `app.json`) no asset command runs and `verify` fails any asset file.
+## Cache
 
-Headless Blender cleanup (`blender -b -P script.py`) is a manual step for models gltf-transform cannot fix; re-import the result as a recorded source before running `optimize-gltf`.
+`~/.cache/creative-assets/` (override with `CREATIVE_ASSET_CACHE`), shared by every repo:
 
-## Manifest entry
+- `packs/<owner>__<dataset>/<revision>/` holds a pack's `metadata.jsonl`, thumbnails and the GLB files fetched so far, pinned to the dataset revision.
+- `polyfork/<id>.glb` and `imports/<id>.<ext>` hold polyfork downloads and manual imports.
 
-`assets.manifest.json` in the app folder holds `{ "assets": [...] }`; the fields are listed in the lab `README.md`, section "Assets", and typed in `packages/tools/src/manifest.ts`. The scripts write it; read it, do not hand-edit it.
+A fetch copies from the cache into the repo, so a second repo or a second run downloads nothing.
+
+## Manifest
+
+The adapter's `assetManifest`, plain JSON `{ "assets": [ ... ] }`. One entry per asset:
+
+`id`, `path` (repo-relative), `kind` (model or image), `role`, `source` (kenney, quaternius, polyfork, manual), `sourceId`, `title`, `author`, `origin` (page URL), `license`, `commercialUse` (yes, attribution-required, no, check-terms), `credit`, `pack` (dataset at revision, packs only), `cachedFrom` (cache file), `fetchedAt`.
+
+Credits are generated from it: one line per asset with title, author, origin and license.
+
+## The key
+
+`POLYFORK_API_KEY` is read from the environment, then from `~/.config/creative/env` (one `NAME=value` per line, mode 600, outside every repo). With no key the script says so and continues anonymously: search and GLB download need none; the `.mjs` format and kit zips do.
