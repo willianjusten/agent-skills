@@ -55,10 +55,10 @@ for field_name in stack assets assetManifest credits; do
 done
 
 # Lookup order, as documented: new name, then old name, then lab, then none
-order=$(grep -nE '^[0-9]\. ' "$ADAPTER_DOC" | sed -n 1,5p)
+order=$(grep -nE '^[0-9]\. ' "$ADAPTER_DOC" | sed -n 1,6p)
 echo "$order" | sed -n 1p | grep -qF '.claude/creative.json' && pass "lookup tries the new name first" || fail "lookup tries the new name first"
 echo "$order" | sed -n 2p | grep -qF '.claude/creative-loop.json' && pass "lookup falls back to the old name second" || fail "lookup falls back to the old name second"
-echo "$order" | sed -n 5p | grep -qF 'stop' && pass "a missing adapter stops the run" || fail "a missing adapter stops the run"
+echo "$order" | sed -n 6p | grep -qF 'stop' && pass "a missing adapter stops the run" || fail "a missing adapter stops the run"
 grep -rqF '/Users/' "$SKILL_DIR" && fail "no machine paths in the skill" "$(grep -rlF '/Users/' "$SKILL_DIR")" || pass "no machine paths in the skill"
 
 [ "$failures" -eq 0 ] || exit 1
