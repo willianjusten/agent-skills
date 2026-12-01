@@ -2,6 +2,10 @@
 
 Used when the adapter's `profile` is `site`: a page or a set of pages in an existing web app, looked at by visitors. No game rules apply, and the repo's own conventions (its `CLAUDE.md` or `AGENTS.md`, design docs) win over taste.
 
+## First direction
+
+The first page at the brief's main width with its hero element rendered (headline, image or scene, not a loading state), shot within about 15 minutes, and the same page at the narrow width the brief names. Not a skeleton or a blank page.
+
 ## Each direction
 
 - Shoot every page, state and width the direction touches, from the adapter's `shot`; the brief's done condition names the widths and states (times of day, open cards, phone and desktop).
