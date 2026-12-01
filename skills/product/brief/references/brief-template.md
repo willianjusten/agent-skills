@@ -77,5 +77,3 @@ Approved once, before the first direction. After that nothing is asked unless th
 - Check-in: gates | never | each (`--ask`; unattended runs take `never`)
 - Never: <what the run may not do: merge, push, spend money, add paid assets>
 ```
-
-An input that already has priorities, constraints, a target, content and a done condition is used as the contract; only the missing sections are filled.
