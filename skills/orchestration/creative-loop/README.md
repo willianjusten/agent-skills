@@ -40,7 +40,7 @@ The run branch with the piece and `LOOP.md`, and the adapter's `out` folder (lab
 
 ## Requirements
 
-The lab monorepo, or a repo set up with `/setup-creative`; the Stop hook installed by `./install.sh`; `jq`; `gh` for a GitHub directions source; and the `ideation`, `brief`, `three-build`, `game-feel`, `game-design` and `ui-polish` skills.
+The lab monorepo, or a repo set up with `/setup-creative`; the Stop hook installed by `./install.sh`; `jq`; `gh` for a GitHub directions source; and the `ideation`, `brief`, `piece-build`, `game-feel`, `game-design` and `ui-polish` skills.
 
 ## FAQ
 
