@@ -17,7 +17,7 @@ trap '[ -z "$lab_cleanup" ] || $lab_cleanup; rm -rf "$work"' EXIT
 # Shape
 [ "$(field "$SKILL" name)" = creative-loop ] && pass "name is creative-loop" || fail "name is creative-loop" "$(field "$SKILL" name)"
 [ "$(field "$SKILL" disable-model-invocation)" = true ] && pass "run by name only" || fail "run by name only" "disable-model-invocation: $(field "$SKILL" disable-model-invocation)"
-[ "$(meta "$SKILL" uses)" = "ideation art-direction brief piece-build game-feel game-design ui-polish setup-creative builder merger" ] && pass "uses its skills and role agents" || fail "uses the seven skills" "$(meta "$SKILL" uses)"
+[ "$(meta "$SKILL" uses)" = "ideation art-direction brief piece-build game-feel game-design ui-polish setup-creative builder merger reviewer" ] && pass "uses its skills and role agents" || fail "uses the seven skills" "$(meta "$SKILL" uses)"
 [ -f "$SKILL_DIR/README.md" ] && pass "has a README" || fail "has a README"
 
 # Text assertions: overnight safety and unattended behaviour
@@ -68,12 +68,14 @@ assert_text "ui-ux: hide locked items" 'hide locked items' "$UIUX"
 assert_text "ui-ux: no permanent controls legend" 'no permanent legend' "$UIUX"
 assert_text "ui-ux: HUD in two tiers, at most 5 groups" 'two tiers.*at most 5 groups' "$UIUX"
 assert_text "UI pass: acts on new ui layout INFO lines" 'duplicate phrases.*font-size count' "$UIPASS"
-assert_text "the list, not the clock, decides the end" 'the list, not the clock, decides the end'
-assert_text "review cycles list new ideas" 'list new ideas'
-assert_text "done needs two dry reviews" 'two dry reviews in a row'
+assert_text "a script decides the end, not the clock" "done-rule.py.*reads the findings and decides"
+assert_text "review cycles use the blind reviewer" "blind"
+assert_text "the done rule is a script reading blind findings" 'done-rule.py' "$SKILL_DIR/references/review.md"
+assert_text "SKILL.md points at the review reference" 'references/review.md'
+assert_text "the builder's own review no longer ends a run" "builder.s own review never ends a run" "$SKILL_DIR/references/review.md"
 assert_text "the budget is a ceiling" 'budget is a ceiling'
 assert_text "documents Status: stopped for the user" 'Status: stopped. is the user.s early exit'
-assert_text "log reference documents dry reviews" 'review: dry' "$SKILL_DIR/references/loop-log.md"
+assert_text "log reference documents the review cycle line" 'review: reviewers' "$SKILL_DIR/references/loop-log.md"
 assert_text "log reference documents stopped" 'stopped. is the user.s early exit' "$SKILL_DIR/references/loop-log.md"
 assert_text "hand-off sets done if not already" 'set .Status: done. if it is not already' "$SKILL_DIR/references/hand-off.md"
 assert_text "checks the Stop hook is installed" 'names .loop-stop.sh.'
