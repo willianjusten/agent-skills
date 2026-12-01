@@ -2,6 +2,10 @@
 
 Used when the adapter's `profile` is `experiment` (lab: an app under `apps/experiments/`): an animated or interactive piece that is watched or played with, not won. No game rules apply.
 
+## First direction
+
+The hero visual on screen and moving: two shots about a second apart that differ in the hero, shot within about 15 minutes. Not a static frame or an empty canvas.
+
 ## Each direction
 
 - When something reacts to input or time, its response is visible within the same frame window the brief names; name in the cycle line what reacts and how.
