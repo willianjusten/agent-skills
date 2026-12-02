@@ -77,6 +77,24 @@ expect "a fix direction not yet built is built first" build
 write_log "- [x] one" "- [x] C2 fix" < <({ review_line 2 reviews/r1.txt 1 PASS PASS; build_line 3 "fixed contact shade"; })
 expect "work after a review asks for a fresh review" review
 
+# A 1 is a fix too: the run is done only when every criterion is at 2
+findings one "C1 | 2 | pose 1 | center | hero fills the frame" "C2 | 1 | pose 2 | right | waterfall is a hairline"
+write_log "- [x] one" < <(review_line 2 reviews/one.txt 1 PASS PASS)
+expect "a 1 becomes a direction with its view and region" fix "direction: C2 (pose 2, right): waterfall is a hairline"
+findings r1 "${CLEAN_A[@]}"
+write_log "- [x] one" < <(review_line 2 reviews/r1.txt,reviews/one.txt 2 PASS PASS)
+expect "a 1 from the hand-off reviewer blocks done" fix "direction: C2"
+findings one2 "C1 | 2 | pose 1 | center | fine" "C2 | 1 | pose 2 | right | waterfall still thin"
+findings one3 "C1 | 2 | pose 1 | center | fine" "C2 | 1 | pose 2 | right | waterfall thin again"
+write_log "- [x] one" "- [x] fix" < <({
+  review_line 2 reviews/one.txt 1 PASS PASS
+  build_line 3 "fix 1"
+  review_line 4 reviews/one2.txt 1 PASS PASS
+  build_line 5 "fix 2"
+  review_line 6 reviews/one3.txt 1 PASS PASS
+})
+expect "a 1 that survived two fixes ends the run with open items" done-open "open: C2 (pose 2, right)"
+
 # check or target not met stops done
 findings r1 "${CLEAN_A[@]}"
 findings r1b "${CLEAN_A[@]}"

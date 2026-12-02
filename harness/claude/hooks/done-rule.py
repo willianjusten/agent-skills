@@ -7,18 +7,18 @@ Prints `verdict: <word>` first, then `reason:`, `direction:` and `open:` lines. 
   build      an unchecked direction remains
   review     no review yet, or work happened since the last one
   repeat     the last review was malformed; run it again once
-  fix        the last review has a 0, or check or target is not met: add the `direction:` lines
-  confirm    one reviewer found it clean; run the hand-off reviewer
-  done       two reviewers, no 0, check and target met
-  done-open  the run ends with the `open:` lines as open items (stuck 0, same findings twice,
-             or a review unreadable twice)
+  fix        the last review has a 0 or a 1, or check or target is not met: add the `direction:` lines
+  confirm    one reviewer found every criterion at 2; run the hand-off reviewer
+  done       two reviewers, every criterion at 2, check and target met
+  done-open  the run ends with the `open:` lines as open items (a 0 or 1 that survived two fixes,
+             the same findings twice, or a review unreadable twice)
 Exit 1 when the log cannot be read. Format: skills/orchestration/creative-loop/references/review.md.
 """
 import os
 import re
 import sys
 
-FIXES_BEFORE_OPEN = 2  # a 0 present in this many fix attempts plus the review that found it is stuck
+FIXES_BEFORE_OPEN = 2  # a 0 or 1 present in this many fix attempts plus the review that found it is stuck
 FINDING = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*) \| ([012]) \| ([^|]+?) \| ([^|]+?) \| (.+)$")
 REVIEW_LINE = re.compile(r"^- \d+ \S+ review:.* findings ")
 
@@ -83,8 +83,9 @@ def read_reviews(cycle_lines, base):
     return records
 
 
-def zeros(record):
-    return {c: f for c, f in record["findings"].items() if f[0] == 0}
+def below_two(record):
+    """Every criterion not yet met: a 0 (defect) or a 1 (partly met) is open work while time is left."""
+    return {c: f for c, f in record["findings"].items() if f[0] < 2}
 
 
 def describe(criterion, finding):
@@ -110,37 +111,37 @@ def decide(text, base):
         return ("build", ["a direction is unchecked"], []) if unchecked else ("review", ["no review yet"], [])
 
     latest, previous = valid[-1], (valid[-2] if len(valid) > 1 else None)
-    latest_zeros = zeros(latest)
-    if latest_zeros:
+    latest_open = below_two(latest)
+    if latest_open:
         stuck = []
-        for criterion in latest_zeros:
+        for criterion in latest_open:
             streak = 0
             for record in reversed(valid):
-                if criterion not in zeros(record):
+                if criterion not in below_two(record):
                     break
                 streak += 1
             if streak > FIXES_BEFORE_OPEN:
                 stuck.append(criterion)
         same_twice = previous is not None and {
-            (c, f[1], f[2]) for c, f in latest_zeros.items()
-        } == {(c, f[1], f[2]) for c, f in zeros(previous).items()}
+            (c, f[0], f[1], f[2]) for c, f in latest_open.items()
+        } == {(c, f[0], f[1], f[2]) for c, f in below_two(previous).items()}
         if stuck or same_twice:
             why = "survived two fixes" if stuck else "same findings twice in a row"
-            return "done-open", [f"{describe(c, f)} [{why}; findings {latest['path']}]" for c, f in latest_zeros.items()], []
+            return "done-open", [f"{describe(c, f)} [{why}; findings {latest['path']}]" for c, f in latest_open.items()], []
     if unchecked:
         return "build", ["a direction is unchecked"], []
     if any(not REVIEW_LINE.match(line) for line in cycles[latest["index"] + 1:]):
         return "review", ["work happened since the last review"], []
-    directions = [describe(c, f) for c, f in latest_zeros.items()]
+    directions = [describe(c, f) for c, f in latest_open.items()]
     if not latest["check"]:
         directions.append("check: make every feature pass its check")
     if not latest["target"]:
         directions.append("target: bring the piece inside the brief's target")
     if directions:
-        return "fix", ["a 0, an unmet check or an unmet target remains"], directions
+        return "fix", ["a 0 or 1, an unmet check or an unmet target remains"], directions
     if latest["reviewers"] < 2:
-        return "confirm", ["clean with one reviewer; run the hand-off reviewer"], []
-    return "done", ["two reviewers, no 0, check and target met"], []
+        return "confirm", ["every criterion at 2 with one reviewer; run the hand-off reviewer"], []
+    return "done", ["two reviewers, every criterion at 2, check and target met"], []
 
 
 def main():
