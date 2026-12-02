@@ -3,7 +3,8 @@
 # from --directions-from), writes .loop-active in the current folder and ignores .loop-active* in git.
 # Usage: start-run.sh --app-dir <dir> --budget <45m|8h|20cycles> --mode <review|overnight>
 #        --title <title> [--directions-from <file>] [--session-id <id>] [--attempts <n>]
-#        [--no-marker] [--force] [--ask gates|never|each]
+#        [--no-marker] [--force] [--ask gates|never|each] [--builders 1..3]
+# --builders: builder worktrees allowed at once, written as "Builders:"; the Stop hook blocks past it.
 # --ask: the check-in policy, written as "Ask:" in the log; default gates in review mode and never
 # overnight. With never, [AFK] directions are listed before [HITL] ones (order kept within each).
 # --directions-from: one direction per line, used instead of the brief's list. A line may already be
@@ -15,7 +16,7 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 command -v jq >/dev/null 2>&1 || { echo "jq is required (brew install jq)" >&2; exit 1; }
 
-app_dir="" budget="" mode="review" title="" directions_file="" session_id="" attempts=1 no_marker=0 force=0 ask=""
+app_dir="" budget="" mode="review" title="" directions_file="" session_id="" attempts=1 no_marker=0 force=0 ask="" builders=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --app-dir) option_value --app-dir $#; app_dir="$2"; shift 2 ;;
@@ -26,6 +27,7 @@ while [ $# -gt 0 ]; do
     --session-id) option_value --session-id $#; session_id="$2"; shift 2 ;;
     --attempts) option_value --attempts $#; attempts="$2"; shift 2 ;;
     --ask) option_value --ask $#; ask="$2"; shift 2 ;;
+    --builders) option_value --builders $#; builders="$2"; shift 2 ;;
     --no-marker) no_marker=1; shift ;;
     --force) force=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
@@ -38,6 +40,7 @@ if [ -z "$ask" ]; then
   if [ "$mode" = overnight ]; then ask=never; else ask=gates; fi
 fi
 case "$ask" in gates | never | each) ;; *) echo "--ask must be gates, never or each" >&2; exit 2 ;; esac
+case "$builders" in 1 | 2 | 3) ;; *) echo "--builders must be 1, 2 or 3" >&2; exit 2 ;; esac
 [ -n "$title" ] || title="$(basename "$app_dir")"
 if [ -z "$budget" ]; then
   if [ "$mode" = overnight ]; then budget="$DEFAULT_OVERNIGHT_BUDGET"; else budget="$DEFAULT_REVIEW_BUDGET"; fi
@@ -93,6 +96,7 @@ fi
   echo "Mode: $mode"
   echo "Ask: $ask"
   echo "Attempts: $attempts"
+  echo "Builders: $builders"
   echo "Status: running"
   echo
   echo "## Directions"

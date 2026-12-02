@@ -119,7 +119,7 @@ git -C "$session_folder" init -q
 start_output=$(cd "$session_folder" && "$START" --app-dir "$repo/apps/coin-dash" --budget 20cycles --mode overnight --title "Coin Dash" --session-id s1 2>&1) &&
   pass "start-run.sh runs" || fail "start-run.sh runs" "$start_output"
 log="$repo/apps/coin-dash/LOOP.md"
-for expected in '^Budget: 20 cycles$' '^Mode: overnight$' '^Attempts: 1$' '^Status: running$' '^Started: .*Z$' '^- \[ \] Make the coins pop' '^- \[ \] Tighten the timer'; do
+for expected in '^Budget: 20 cycles$' '^Mode: overnight$' '^Attempts: 1$' '^Builders: 1$' '^Status: running$' '^Started: .*Z$' '^- \[ \] Make the coins pop' '^- \[ \] Tighten the timer'; do
   grep -qE -- "$expected" "$log" && pass "log has $expected" || fail "log has $expected" "$(cat "$log")"
 done
 [ "$(grep -c '^- \[ \]' "$log")" -eq 3 ] && pass "three directions from the brief" || fail "three directions from the brief"
@@ -132,6 +132,7 @@ if [ "$(jq -r .decision <<<"$hook_output" 2>/dev/null)" = block ] && jq -r .reas
   pass "the hook accepts the log and hands out the first direction"
 else fail "the hook accepts the log and hands out the first direction" "$hook_output"; fi
 
+( cd "$session_folder" && "$START" --app-dir "$repo/apps/coin-dash" --budget 20cycles --builders 4 >/dev/null 2>&1 ) && fail "--builders above 3 is refused" || pass "--builders above 3 is refused"
 ( cd "$session_folder" && "$START" --app-dir "$repo/apps/coin-dash" --budget 45m >/dev/null 2>&1 ) && pass "restart without cycles is allowed" || fail "restart without cycles is allowed"
 grep -qE '^Budget: 45 minutes, ends .*Z$' "$log" && pass "minutes budget has an end time" || fail "minutes budget has an end time"
 sed -i.bak '/^## Cycles/a\

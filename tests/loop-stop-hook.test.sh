@@ -117,7 +117,20 @@ extra_cycles="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings zero.txt; c
 - 3 2026-06-01T11:25:00Z fixed; check PASS
 - 4 2026-06-01T11:30:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
 start_run
-expect_allow "the same findings twice end the run (done with open items)"
+expect_block "the same 0s twice get a second fix round" "C2 (pose 2, lower left)"
+two_rounds="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min
+- 3 2026-06-01T11:25:00Z fixed; check PASS
+- 4 2026-06-01T11:30:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min
+- 5 2026-06-01T11:35:00Z fixed again; check PASS
+- 6 2026-06-01T11:40:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min"
+extra_cycles="$two_rounds" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
+start_run
+expect_block "a 0 after two fix rounds goes to one Fable builder" "Fable builder"
+extra_cycles="$two_rounds
+- 7 2026-06-01T11:45:00Z rebuilt; check PASS; builder builder model fable (hard)
+- 8 2026-06-01T11:50:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
+start_run
+expect_allow "a 0 still there after Fable ends the run (done with open items)"
 write_log "45 minutes, ends 2026-06-01T12:45:00Z" stopped "- [ ] open"
 start_run
 expect_allow "allows when Status is stopped"
@@ -199,5 +212,26 @@ if grep -q "already handled" "$run/loop.md" && ! grep -q "answer to: Add music" 
 rm -f "$run/.loop-active.state"
 run_hook
 [ "$(grep -c 'use the cold palette (answer' "$run/loop.md")" -eq 1 ] && pass "a second stop does not add the answer twice" || fail "a second stop does not add the answer twice" "$(cat "$run/loop.md")"
+
+# One builder unless the log allows more: open builder worktrees beyond Builders block the stop.
+wt="$work/wt"
+mkdir -p "$wt"
+git -C "$wt" init -q -b loop/piece
+git -C "$wt" -c user.email=t@t -c user.name=t commit -q --allow-empty -m start
+write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one" "- [ ] two"
+cp "$run/loop.md" "$wt/loop.md"
+echo '{"log": "loop.md", "session_id": "s1"}' >"$wt/.loop-active"
+wt_hook() { jq -n --arg cwd "$wt" '{session_id: "s1", cwd: $cwd}' | LOOP_NOW="$now" bash "$HOOK" 2>&1; }
+git -C "$wt" worktree add -q -b loop/piece-kelp "$work/wt-kelp"
+wt_out=$(wt_hook)
+jq -r .reason <<<"$wt_out" | grep -q "two" && pass "one builder worktree is within Builders 1" || fail "one builder worktree is within Builders 1" "$wt_out"
+git -C "$wt" worktree add -q -b loop/piece-rock "$work/wt-rock"
+rm -f "$wt/.loop-active.state"
+wt_out=$(wt_hook)
+jq -r .reason <<<"$wt_out" | grep -q "loop/piece-kelp" && pass "a second builder worktree past Builders 1 blocks with the branches" || fail "a second builder worktree past Builders 1 blocks with the branches" "$wt_out"
+awk '{ print } /^Status: running$/ { print "Builders: 2" }' "$run/loop.md" >"$wt/loop.md"
+rm -f "$wt/.loop-active.state"
+wt_out=$(wt_hook)
+jq -r .reason <<<"$wt_out" | grep -q "loop/piece-kelp" && fail "Builders: 2 allows two builder worktrees" "$wt_out" || pass "Builders: 2 allows two builder worktrees"
 
 [ "$failures" -eq 0 ] || exit 1
