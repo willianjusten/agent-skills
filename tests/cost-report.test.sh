@@ -68,6 +68,20 @@ printf '%s\n' \
 shot_json=$("$REPORT" --root "$work/shot-root" --session sess3 --json 2>&1)
 echo "$shot_json" | python3 -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r['timing']['time_to_first_shot_seconds'] == 60 else 1)" && pass "node shot.mjs counts as the first shot" || fail "node shot.mjs counts as the first shot" "$shot_json"
 
+# Reading a file or folder whose name says shot is not a shot; the first command that runs one is.
+read_root="$work/read-root/proj"
+mkdir -p "$read_root"
+bash_call() { printf '{"type":"assistant","timestamp":"%s","message":{"id":"%s","model":"claude-opus-5-5","usage":{"input_tokens":1,"output_tokens":1},"content":[{"type":"tool_use","id":"t%s","name":"Bash","input":{"command":"%s"}}]}}\n' "$1" "$2" "$2" "$3"; }
+{
+  printf '%s\n' '{"type":"assistant","timestamp":"2026-06-01T10:00:00Z","message":{"id":"r0","model":"claude-opus-5-5","usage":{"input_tokens":1,"output_tokens":1},"content":[{"type":"text","text":"go"}]}}'
+  bash_call 2026-06-01T10:00:10Z r1 'cd starters/vite-piece && cat package.json; head -50 scripts/shot.mjs'
+  bash_call 2026-06-01T10:00:20Z r2 'cd repo && grep -n export packages/verify/src/cli/shot.ts | head'
+  bash_call 2026-06-01T10:00:30Z r3 'ls .verify/piece/shots && sed -n 1,20p ENGINE.md'
+  bash_call 2026-06-01T10:02:00Z r4 'cd repo && pnpm shot piece 10'
+} >"$read_root/sess4.jsonl"
+read_json=$("$REPORT" --root "$work/read-root" --session sess4 --json 2>&1)
+echo "$read_json" | python3 -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r['timing']['time_to_first_shot_seconds'] == 120 else 1)" && pass "cat, grep and ls of shot files are not shots" || fail "cat, grep and ls of shot files are not shots" "$read_json"
+
 # The baseline session from ticket 02 costs $8.52. Runs only when COST_REPORT_BASELINE points at its transcript.
 if [ -n "${COST_REPORT_BASELINE:-}" ] && [ -f "$COST_REPORT_BASELINE" ]; then
   baseline_total=$("$REPORT" --session "$COST_REPORT_BASELINE" --json | python3 -c "import json,sys; print('%.2f' % json.load(sys.stdin)['cost']['total_usd'])")

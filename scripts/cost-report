@@ -36,6 +36,9 @@ PRICE = {
 LONGEST_WAITS = 8
 # Stack-neutral: any command with a shot word (adapter shot, shot.mjs, a package script ending in :shot).
 SHOT_PATTERN = re.compile(r"\b(shot|shoot|screenshot|playwright)\b")
+# A segment that starts with one of these only reads files, even when a path in it says shot.
+READ_ONLY_COMMANDS = {"cat", "head", "tail", "less", "grep", "rg", "sed", "awk", "ls", "find", "wc", "diff", "file", "stat", "cd", "echo", "git"}
+COMMAND_SEPARATOR = re.compile(r"&&|\|\||[;|\n]")
 
 # Anything key-shaped is replaced before it reaches the output.
 REDACTIONS = [
@@ -118,9 +121,14 @@ def tool_label(name, tool_input):
     return redact(f"{name}: {' '.join(str(detail).split())[:100]}")
 
 
+def runs_shot(segment):
+    words = segment.split()
+    return bool(words) and words[0] not in READ_ONLY_COMMANDS and bool(SHOT_PATTERN.search(segment))
+
+
 def is_shot(name, tool_input):
     if name == "Bash":
-        return bool(SHOT_PATTERN.search(tool_input.get("command") or ""))
+        return any(runs_shot(segment) for segment in COMMAND_SEPARATOR.split(tool_input.get("command") or ""))
     return name.endswith("computer") and tool_input.get("action") == "screenshot"
 
 
