@@ -102,6 +102,8 @@ case "$rule_verdict" in
   repeat) reason="The last review did not follow the findings format. Run the review cycle once more: $shots_step; then $log_step." ;;
   fix) reason="The blind review left work. Add each of these as an unchecked direction in the loop log ($log_path), tick them as you build them, then run a new review cycle:
 $rule_directions" ;;
+  escalate) reason="These criteria survived two fixes and over a quarter of the budget is left. Add each as an unchecked direction ending in [hard] in the loop log ($log_path) and hand each to a Fable builder (references/builders.md) with the findings, the shot and the files to read and edit; log its cycle line with its model, then run a new review cycle:
+$rule_directions" ;;
   confirm) reason="One reviewer found every criterion at 2. Run the hand-off review cycle with a second reviewer: $shots_step; then $log_step with the second findings file added; the lower value wins." ;;
   review) reason="Every direction is checked. Run a review cycle: $shots_step; then $log_step. $unchecked_note" ;;
   *)
