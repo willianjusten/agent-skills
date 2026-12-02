@@ -16,6 +16,7 @@ mkdir -p "$work/reviews"
 write_log() {
   {
     echo "# Loop: sample"
+    [ -n "${LOG_BUDGET:-}" ] && echo "Budget: $LOG_BUDGET"
     echo "Status: running"
     echo
     echo "## Directions"
@@ -141,33 +142,54 @@ expect "code fence lines around findings are tolerated" confirm
 write_log "- [x] one" < <({ review_line 2 reviews/bad.txt 1 PASS PASS; review_line 3 reviews/fenced.txt 1 PASS PASS; })
 expect "a valid repeat after a malformed review carries on" confirm
 
-# A 0 that survives two fixes ends the run with open items
+# The ladder: a 0 gets two Opus fix rounds, then one Fable builder, then it is an open item
 findings a "C1 | 0 | pose 1 | top | sky clipped"
 findings b "C1 | 0 | pose 1 | top | sky still clipped" "C2 | 0 | pose 2 | left | new hole"
 findings c "C1 | 0 | pose 1 | top | sky clipped again" "C3 | 0 | pose 3 | right | other hole"
-write_log "- [x] one" "- [x] fix" < <({
+two_rounds() {
   review_line 2 reviews/a.txt 1 PASS PASS
-  build_line 3 "fix 1"
+  build_line 3 "fix 1; builder session model opus"
   review_line 4 reviews/b.txt 1 PASS PASS
-  build_line 5 "fix 2"
+  build_line 5 "fix 2; builder session model opus"
   review_line 6 reviews/c.txt 1 PASS PASS
-})
-expect "a 0 that survived two fixes ends the run with open items" done-open "open: C1 (pose 1, top)"
+}
 write_log "- [x] one" "- [x] fix" < <({
   review_line 2 reviews/a.txt 1 PASS PASS
   build_line 3 "fix 1"
   review_line 4 reviews/b.txt 1 PASS PASS
 })
-expect "a 0 after one fix is still a fix" fix "direction: C1"
+expect "a 0 after one fix gets a second Opus round" fix "direction: C1"
+write_log "- [x] one" "- [x] fix" < <(two_rounds)
+expect "a 0 after two Opus rounds goes to a Fable builder" fable "direction: C1 (pose 1, top): sky clipped again [hard]"
+grep -q 'direction: C3.*\[hard\]' <<<"$output" && fail "only stuck 0s go to Fable" "$output" || pass "only stuck 0s go to Fable"
+write_log "- [x] one" "- [x] fix" "- [x] C1 [hard]" < <({
+  two_rounds
+  build_line 7 "C1 rebuilt; builder builder model fable (hard)"
+  review_line 8 reviews/c.txt 1 PASS PASS
+})
+expect "a 0 still there after Fable ends the run with open items" done-open "open: C1 (pose 1, top)"
+findings early "C9 | 0 | pose 9 | top | other hole"
+write_log "- [x] one" "- [x] fix" < <({
+  review_line 1 reviews/early.txt 1 PASS PASS
+  build_line 1 "C9 rebuilt; builder builder model fable (hard)"
+  two_rounds
+})
+expect "past the Fable cap a stuck 0 is an open item" done-open "open: C1 (pose 1, top)"
+LOG_BUDGET="2 hours, ends 2026-06-01T13:00:00Z" write_log "- [x] one" "- [x] fix" < <({
+  review_line 1 reviews/early.txt 1 PASS PASS
+  build_line 1 "C9 rebuilt; builder builder model fable (hard)"
+  two_rounds
+})
+expect "a two-hour budget allows a second Fable builder" fable "direction: C1"
 
-# The same findings twice in a row end the run
+# The same 0s twice in a row are a second Opus round, not the end
 findings s1 "${ZERO_C1_C2[@]}"
 write_log "- [x] one" "- [x] fix" < <({
   review_line 2 reviews/s1.txt 1 PASS PASS
   build_line 3 fix
   review_line 4 reviews/s1.txt 1 PASS PASS
 })
-expect "the same findings twice in a row end the run with open items" done-open "open: C2 (pose 2, lower left)"
+expect "the same 0s twice in a row get a second fix round" fix "direction: C2 (pose 2, lower left)"
 head -1 <<<"$output" | grep -q '^verdict: ' && pass "the verdict is the first line" || fail "the verdict is the first line" "$output"
 
 # A missing log is not something the hook can act on

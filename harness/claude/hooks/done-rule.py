@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Applies the done rule (docs/adr/0006, 0008 and 0010) to a loop log and the reviewer findings it points at.
+"""Applies the done rule (docs/adr/0006, 0008, 0010 and 0011) to a loop log and the reviewer findings it points at.
 
 Usage: done-rule.py <loop.md>
 
@@ -8,10 +8,13 @@ Prints `verdict: <word>` first, then `reason:`, `direction:`, `open:` and `polis
   review     no review yet, or work happened since the last one
   repeat     the last review was malformed; run it again once
   fix        the last review has a 0 or a fixable 1, or check or target is not met: add the `direction:` lines
+  fable      a 0 survived two Opus fix rounds: its `direction:` line ends in [hard] and goes to a Fable builder
   confirm    one reviewer found no 0 and nothing left to fix; run the hand-off reviewer
   done       two reviewers, no 0 and nothing left to fix, check and target met
-  done-open  the run ends with the `open:` lines as open items (a 0 that survived two fixes,
-             the same 0s twice, or a review unreadable twice)
+  done-open  the run ends with the `open:` lines as open items (a 0 still there after its Fable
+             builder, a 0 that needs Fable past the Fable cap, or a review unreadable twice)
+The Fable cap is one Fable builder per hour of `Budget:` (at least one); a cycle line naming
+`model fable` counts as one.
 A 1 is fixable once: a 1 already below 2 at the previous review, or any 1 once REVIEW_CAP reviews
 have run, is a `polish:` line for the human instead of a direction.
 Exit 1 when the log cannot be read. Format: skills/orchestration/creative-loop/references/review.md.
@@ -20,10 +23,16 @@ import os
 import re
 import sys
 
-FIXES_BEFORE_OPEN = 2  # a 0 or 1 present in this many fix attempts plus the review that found it is stuck
+OPUS_ROUNDS = 2  # fix rounds a 0 gets from the session or Opus before it goes to Fable
 FINDING = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*) \| ([012]) \| ([^|]+?) \| ([^|]+?) \| (.+)$")
 REVIEW_LINE = re.compile(r"^- \d+ \S+ review:.* findings ")
 REVIEW_CAP = 3  # after this many reviews a 1 is left to the human as polish
+BUDGET_HOURS = re.compile(r"^Budget: (\d+(?:\.\d+)?) hours?\b", re.M)
+
+
+def fable_cap(text):
+    match = BUDGET_HOURS.search(text)
+    return max(1, int(float(match.group(1)))) if match else 1
 
 
 def section_lines(text, name):
@@ -123,35 +132,35 @@ def decide(text, base):
     if not valid:
         return ("build", ["a direction is unchecked"], [], []) if unchecked else ("review", ["no review yet"], [], [])
 
-    latest, previous = valid[-1], (valid[-2] if len(valid) > 1 else None)
+    latest = valid[-1]
     zeros = scored(latest, 0)
     fixable, polish_ones = split_ones(valid)
     polish = [describe(c, f) for c, f in polish_ones.items()]
-    if zeros:
-        stuck = []
-        for criterion in zeros:
-            streak = 0
-            for record in reversed(valid):
-                if criterion not in scored(record, 0):
-                    break
-                streak += 1
-            if streak > FIXES_BEFORE_OPEN:
-                stuck.append(criterion)
-        same_twice = previous is not None and {
-            (c, f[1], f[2]) for c, f in zeros.items()
-        } == {(c, f[1], f[2]) for c, f in scored(previous, 0).items()}
-        if stuck or same_twice:
-            why = "survived two fixes" if stuck else "same findings twice in a row"
-            return "done-open", [f"{describe(c, f)} [{why}; findings {latest['path']}]" for c, f in zeros.items()], [], polish
+    streaks = {}
+    for criterion in zeros:
+        streaks[criterion] = 0
+        for record in reversed(valid):
+            if criterion not in scored(record, 0):
+                break
+            streaks[criterion] += 1
+    fable_used = sum("model fable" in line for line in cycles)
+    past_fable = [c for c, n in streaks.items() if n > OPUS_ROUNDS + 1]
+    needs_fable = [c for c, n in streaks.items() if n == OPUS_ROUNDS + 1]
+    over_cap = needs_fable and fable_used + len(needs_fable) > fable_cap(text)
+    if past_fable or over_cap:
+        why = "still a 0 after its Fable builder" if past_fable else "needs Fable past the Fable cap"
+        return "done-open", [f"{describe(c, f)} [{why}; findings {latest['path']}]" for c, f in zeros.items()], [], polish
     if unchecked:
         return "build", ["a direction is unchecked"], [], polish
     if any(not REVIEW_LINE.match(line) for line in cycles[latest["index"] + 1:]):
         return "review", ["work happened since the last review"], [], polish
-    directions = [describe(c, f) for c, f in {**zeros, **fixable}.items()]
+    directions = [describe(c, f) + (" [hard]" if c in needs_fable else "") for c, f in {**zeros, **fixable}.items()]
     if not latest["check"]:
         directions.append("check: make every feature pass its check")
     if not latest["target"]:
         directions.append("target: bring the piece inside the brief's target")
+    if needs_fable:
+        return "fable", ["a 0 survived two Opus fix rounds; its [hard] direction goes to one Fable builder"], directions, polish
     if directions:
         return "fix", ["a 0, a fixable 1, an unmet check or an unmet target remains"], directions, polish
     if latest["reviewers"] < 2:
