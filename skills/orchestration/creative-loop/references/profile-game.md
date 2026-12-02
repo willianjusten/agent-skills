@@ -10,6 +10,7 @@ A running scene with the player and the core object or enemy on screen, in motio
 
 - When a direction adds a gameplay event, give it a sound and feedback the `game-feel` way.
 - When it adds something the player sees, name in its cycle line the screen it lives on and what it moved behind a button to make room; a screen only grows when something else leaves it.
+- A piece that compiles shaders or loads assets opens on a loading screen themed from ART.md (palette, type, motion) that hides those waits and fades out after the first frame. It never shows in review views, demo mode or recordings: remove it at once there, so no shot catches it. Use the adapter's `loading` package when it names one; otherwise build a minimal inline loader in the page.
 
 ## Review cycle
 

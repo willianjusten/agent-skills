@@ -31,6 +31,7 @@ Log which one was used as `Default: adapter <path>`.
 | `stack` | the stack the brief chose, named like its stack reference (for example `three-webgpu`); absent or `null` until a piece has one | no |
 | `assets` | folder (from the repo root) where a piece's asset files live | no |
 | `assetManifest` | path of the JSON file that records each asset's license and origin | no |
+| `loading` | the repo's loading-screen package or module, imported by a piece that opens on a loading screen; absent when the repo has none and the piece builds its own | no |
 | `credits` | path of the generated credits file (`CREDITS.md`) | no |
 | `out` | folder (from the repo root, gitignored) for shots, `history/` frames and `summary.md` | yes |
 

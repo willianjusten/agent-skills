@@ -78,4 +78,13 @@ assert_text "the log carries Builders" '^Builders: 1' "$REFS/loop-log.md"
 grep -q 'Polish for you' "$REPO_ROOT/skills/orchestration/creative-loop/references/hand-off.md" && pass "the hand-off lists polish for the user" || fail "the hand-off lists polish for the user"
 grep -q 'not only the side the camera favours' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "the life pass covers the whole subject" || fail "the life pass covers the whole subject"
 
+# Loading screen: themed from ART.md, never in a capture, the repo's package or an inline loader, shaders warmed first
+for profile in game experiment; do
+  assert_text "$profile profile opens on a loading screen themed from ART.md" 'loading screen.*ART.md' "$REFS/profile-$profile.md"
+  assert_text "$profile loading screen never shows in a capture" 'never shows in (a )?review views?, demo mode or recordings' "$REFS/profile-$profile.md"
+  assert_text "$profile uses the adapter's loading package or an inline loader" "adapter's .loading.*inline loader" "$REFS/profile-$profile.md"
+done
+assert_text "adapter has an optional loading field" '^\| `loading` \|.*\| no \|$' "$REFS/adapter.md"
+assert_text "piece-build warms shaders up before the first frame" 'compile.*before the first frame' "$REPO_ROOT/skills/realtime/piece-build/SKILL.md"
+
 [ "$failures" -eq 0 ] || exit 1
