@@ -1,6 +1,6 @@
 # The session orchestrates, role agents do the work
 
-Status: accepted. Replaces point 1 of [0002](0002-thin-loop.md).
+Status: accepted. Replaces point 1 of [0002](0002-thin-loop.md). Points 2 and 4 replaced by [0008](0008-small-steps-in-the-session.md).
 
 ## Context
 

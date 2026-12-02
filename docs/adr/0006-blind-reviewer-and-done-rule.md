@@ -1,6 +1,6 @@
 # A blind reviewer reports defects, and its findings decide when a run is done
 
-Status: accepted. Replaces point 3 of [0002](0002-thin-loop.md).
+Status: accepted. Replaces point 3 of [0002](0002-thin-loop.md). [0008](0008-small-steps-in-the-session.md) makes a 1 a direction too: done means every criterion at 2.
 
 ## Context
 

@@ -8,7 +8,7 @@ Terms used across the skills and harness in this repo.
 - **Brief**: the one-page `BRIEF.md` written from the pitch: promise, Not this, features with checks, demo mode and the run contract (directions, rules, priorities, review views, target, run rules).
 - **Loop**: one `/creative-loop` run on one app, from a pitch or brief to a checked, recorded build, on its own branch and in the user's session. See `docs/adr/0002-thin-loop.md`.
 - **Inner loop**: edit, shot, look, check, commit. Takes minutes and ends with one `## Cycles` line.
-- **Outer loop**: the Stop hook. Each time the agent tries to stop before the run is finished, it hands back the next direction or a review cycle. The run is finished when the done rule says so (`done-rule.py`: no 0 in the blind reviewers' findings, check and target met, two reviewers at hand-off), or ends as done with open items, or when the budget is spent.
+- **Outer loop**: the Stop hook. Each time the agent tries to stop before the run is finished, it hands back the next direction or a review cycle. The run is finished when the done rule says so (`done-rule.py`: every criterion at 2 in the blind reviewers' findings, check and target met, two reviewers at hand-off), or ends as done with open items, or when the budget is spent.
 - **Direction**: one line of the Next directions list in the brief's run contract, copied into the log as `- [ ]` and ticked when met.
 - **Attempt**: one of two or three parallel builds of the same brief (`--attempts`), each on its own branch and worktree. The user picks one.
 - **Check**: a script that passes or fails (`pnpm check <app>`); the only guardrail inside the loop. No model judges taste.
@@ -28,7 +28,7 @@ Terms used across the skills and harness in this repo.
 - **AFK direction**: a direction the run completes with no input from the user.
 - **HITL direction**: a direction whose outcome the user's eye decides. Whether the run asks or builds on an assumption depends on the check-in policy.
 - **Check-in policy**: when a run may ask the user: at HITL directions, never, or after each direction.
-- **Builder**: the agent that builds one direction from a fresh context and hands back a short note and shots. See `docs/adr/0005-orchestrator-and-role-agents.md`.
+- **Builder**: the agent that builds one big direction from a fresh context and hands back a short note and shots; small steps the session builds itself. See `docs/adr/0008-small-steps-in-the-session.md`.
 - **Scout**: the agent that searches and reads on behalf of another and returns only the conclusion.
 - **Merger**: the agent that merges the branches of builders that ran in parallel.
 - **Reviewer**: the agent that sees only renders of a piece and reports defects against criteria written before the build. It never ranks, picks or changes code. See `docs/adr/0006-blind-reviewer-and-done-rule.md`.
