@@ -26,7 +26,7 @@ Score every criterion against the views:
 Be strict where a viewer would be:
 
 - Any visible clipping (an object through another, the ground or water) or cut or broken geometry is a 0, however small, when it shows at normal viewing size. Look for it in the strip's motion frames as well as the poses.
-- A visible seam, gap or hard edge where parts meet (a stream turning into a waterfall, a path onto a bridge) is a 0. Look closely at each join pose.
+- A visible seam, gap or hard edge where parts meet (a limb into a body, a wall into a floor, water into a shore, one surface turning into another) is a 0. Look closely at each join pose.
 - A required item that is thin, tiny or barely readable is a 1 at best.
 - A colour outside the palette is never a finding on its own; score colour by what the criterion asks.
 

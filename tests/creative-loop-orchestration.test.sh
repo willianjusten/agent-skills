@@ -70,6 +70,6 @@ echo "$plan" | grep -qx "attempt a branch=loop/world-r1-a worktree=$work/site-wo
 # ADR 0009: stuck work escalates to a Fable builder before the run ends
 grep -q '`escalate`' "$REPO_ROOT/skills/orchestration/creative-loop/references/review.md" && pass "review.md lists the escalate verdict" || fail "review.md lists the escalate verdict"
 grep -q 'escalates once' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "SKILL.md escalates stuck work once" || fail "SKILL.md escalates stuck work once"
-grep -q 'underside' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "the life pass covers the underside" || fail "the life pass covers the underside"
+grep -q 'not only the side the camera favours' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "the life pass covers the whole subject" || fail "the life pass covers the whole subject"
 
 [ "$failures" -eq 0 ] || exit 1

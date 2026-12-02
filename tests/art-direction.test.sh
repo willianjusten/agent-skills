@@ -41,7 +41,7 @@ grep -q 'ART.md' "$REPO_ROOT/README.md" && pass "README flow names ART.md" || fa
 grep -q 'art-direction' "$REPO_ROOT/docs/images/creative-loop.svg" && pass "creative-loop.svg shows art-direction" || fail "creative-loop.svg shows art-direction"
 
 # ADR 0009: life on the whole subject, and clean joins checked on close poses
-grep -q 'underside' "$REPO_ROOT/skills/product/art-direction/references/art-template.md" && pass "the life criterion reaches the underside" || fail "the life criterion reaches the underside"
+grep -q 'not only the side the camera favours' "$REPO_ROOT/skills/product/art-direction/references/art-template.md" && pass "the life criterion covers the whole subject" || fail "the life criterion covers the whole subject"
 grep -q 'join poses' "$REPO_ROOT/skills/product/art-direction/references/art-template.md" && pass "the template has a clean-joins criterion" || fail "the template has a clean-joins criterion"
 grep -q 'seam, gap or hard edge where parts meet' "$REPO_ROOT/agents/orchestration/reviewer.md" && pass "the reviewer scores a seam at a join 0" || fail "the reviewer scores a seam at a join 0"
 
