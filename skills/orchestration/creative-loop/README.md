@@ -49,7 +49,7 @@ A repo set up with `/setup-creative`; the Stop hook installed by `./install.sh`;
 - Does overnight merge or push? Never; it also never deploys, deletes branches or spends money.
 - What if nobody answers? Defaults are taken and logged under Notes.
 - Where do I steer a running loop? Add a line under `## Notes` in `LOOP.md`.
-- Does it work in an empty folder? Yes: once the brief fixes the stack it scaffolds a Vite or single-HTML starter, writes the adapter and dry-runs it. A single-HTML piece has no `package.json`; its shot script uses a tool cache in the home folder.
+- Does it work in an empty folder? Yes: once the brief fixes the stack it scaffolds a Vite or single-HTML starter on the latest stable versions (pinned exactly), writes the adapter and dry-runs it. A single-HTML piece has no `package.json`; its shot script uses a tool cache in the home folder.
 - What does a repo need? A `.claude/creative.json` adapter; `/setup-creative` writes it, and a repo that ships one (such as a lab monorepo) needs no setup.
 - Do game rules apply to a site? No, only the game profile loads them.
 - Does it touch tickets? It sets met `.scratch/` tickets to `done` and closes met GitHub issues at hand-off, with a comment; nothing else.
