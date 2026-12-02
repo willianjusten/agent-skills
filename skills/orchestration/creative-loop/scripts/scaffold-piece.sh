@@ -37,7 +37,9 @@ if [ -n "$unexpected" ]; then
 fi
 [ ! -e .claude/creative.json ] || { echo "refusing: .claude/creative.json exists; the folder is already set up" >&2; exit 1; }
 
-cp -R "$starters_dir/$starter/." .
+copy_starter="$starters_dir/../scripts/copy-starter.sh"
+# Resolves the latest stable versions as it copies (needs the npm registry).
+bash "$copy_starter" "$starter" . --starters "$starters_dir"
 
 url="http://localhost:$port"
 if [ "$starter" = single-html ]; then

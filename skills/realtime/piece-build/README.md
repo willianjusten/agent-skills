@@ -7,7 +7,7 @@ Builds a game or creative experiment in any repo or an empty folder, with the co
 ```mermaid
 flowchart LR
   A[Read the adapter] --> B[Pick the stack reference]
-  B --> C[Scaffold or copy a starter]
+  B --> C[Scaffold or copy-starter.sh]
   C --> D[Demo mode, ready signal, target]
   D --> E[Build in slices]
   E --> F[shot and look]
@@ -25,9 +25,9 @@ Add demo mode with a frozen clock so the shots match between runs
 
 ## Output
 
-- A piece with `?demo=1&t=<seconds>` and a `data-ready` signal, built from `starters/vite-piece` or `starters/single-html`.
+- A piece with `?demo=1&t=<seconds>` and a `data-ready` signal, built from `starters/vite-piece` or `starters/single-html` through `scripts/copy-starter.sh`, which starts every piece on the latest stable versions and pins them exactly.
 
 ## Requirements
 
-- Node and a package manager for the Vite starter. The single-file starter needs only Node: its shot script installs Playwright once into `~/.cache/piece-tools`.
+- Node and network access to the npm registry (`copy-starter.sh` resolves versions from it). The Vite starter also installs its dependencies. The single-file starter needs only Node: its shot script installs Playwright once into `~/.cache/piece-tools`.
 - `.claude/creative.json` from `/setup-creative`, unless the repo scaffolds pieces itself.

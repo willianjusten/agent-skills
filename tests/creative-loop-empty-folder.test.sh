@@ -25,10 +25,11 @@ const tab = { on() {}, goto: async () => {}, waitForSelector: async () => {}, wa
 exports.chromium = { launch: async () => ({ newContext: async () => ({ newPage: async () => tab, close: async () => {} }), close: async () => {} }) };
 JS
 
-# Stub npm: install makes node_modules, `run dev` serves on the given port, other scripts pass.
+# Stub npm: view answers a version, install makes node_modules, `run dev` serves on the given port, other scripts pass.
 cat > "$WORK/bin/npm" <<'SH'
 #!/bin/bash
 case "$1" in
+  view) echo 9.8.7; exit 0 ;;
   install) mkdir -p node_modules; exit 0 ;;
   run)
     if [ "$2" = dev ]; then
