@@ -12,6 +12,7 @@ Budget: 45 minutes, ends <end>Z
 Mode: autonomous
 Ask: gates
 Attempts: 1
+Builders: 1
 Status: running
 
 ## Directions
@@ -31,10 +32,11 @@ User notes and steering, free text.
 - Header lines are `Key: value`, one per line, before the first `##` section. A tool can parse them with `^Key:`.
 - `Started:` is a UTC ISO 8601 time ending in `Z`, such as one written by `date -u +%Y-%m-%dT%H:%M:%SZ`.
 - `Budget:` is either `<N> minutes, ends <ISO time>Z` (also `hours`; only the `ends` time is read) or `<N> cycles`. The hook reads `ends <time>Z` or `<N> cycles`; any other value means no loop.
+- `Builders:` is how many builder worktrees may be open at once (`--builders`, default 1). The Stop hook counts worktrees on branches named `<run branch>-<name>` and blocks while there are more.
 - `Ask:` is the check-in policy, `gates`, `never` or `each` ([Check-in policy](#check-in-policy)). A log without it counts as `gates`.
 - `Status:` is `running`, `stopped` or `done`. `stopped` is the user's early exit: the user writes it (or the skill does when the user asks to stop in the conversation) and the hook allows the stop. `done` is written at hand-off; the hook ignores it. The run ends early only when the done rule says so ([review.md](review.md)).
 - `## Directions` holds ordered checkbox lines (`- [ ]` open, `- [x]` done). Only this section is read for directions.
-- A direction line may end in `[big]` (a separable module over about 15 minutes: goes to a builder), `[hard]` (shader, material, water or rich animation work: goes to a Fable builder) or `[independent]` (may run in a parallel worktree with `--builders` above 1); see [builders.md](builders.md).
+- A direction line may end in `[big]` (a separable module over about 15 minutes: goes to a builder), `[hard]` (written only by the done rule's `fable` verdict, never planned: goes to a Fable builder) or `[independent]` (may run in a parallel worktree with `--builders` above 1); see [builders.md](builders.md).
 - `## Cycles` holds one `- ` line per cycle. The cycle count is the number of those lines, which is what a `<N> cycles` budget spends. A build cycle line ends with the builder's fields, `; builder <name> model <model>[ (hard|failed twice)]; shot <path>; hand-back <one line>` (`builder session model <model>; shot <path>; hand-back -` for a step the session built itself), for example `- 3 <time>Z coins pop on pickup; check 12 PASS; 31 min; builder builder model opus; shot .loop/shots/coins.png; hand-back coin burst added, commit a1b2c3, no open problems`. A merge of parallel builders adds `; merger <branches merged, skipped, undone>`. A review cycle line is `- <n> <time>Z review: reviewers <1|2>; findings <path>[,<path>]; check <PASS|FAIL>; target <PASS|FAIL>; <minutes> min`, which `harness/claude/hooks/done-rule.py` reads with the findings files ([review.md](review.md)). A "review: dry" line is an ordinary cycle line and decides nothing.
 
 ## Check-in policy

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tests for the orchestration rules of the creative-loop skill (ADRs 0005 and 0008): context contract, first frame
-# per profile, shot per direction, Fable escalation, parallel worktrees, log fields, no game rules in
+# per profile, shot per direction, Opus first and the Fable cap, parallel worktrees, log fields, no game rules in
 # the experiment profile, and --attempts in any repo. Hermetic.
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -39,8 +39,8 @@ for profile in game experiment site; do
 done
 assert_text "experiment first frame is the hero visual moving" 'hero visual.*moving' "$REFS/profile-experiment.md"
 assert_text "hard directions go to a Fable builder" '\[hard\].*Fable builder' "$REFS/builders.md"
-assert_text "failed twice goes to a Fable builder" 'failed twice.*Fable builder|Fable builder.*failed twice' "$SKILL"
-assert_text "the log says a Fable builder was used" 'model fable.*why|log line says so' "$REFS/builders.md"
+assert_text "a 0 after two fix rounds goes to a Fable builder" 'survived two fix rounds' "$SKILL"
+assert_text "the log says a Fable builder was used" 'model fable \(hard\)' "$REFS/builders.md"
 assert_text "parallel builders each get a worktree" 'One worktree and branch per parallel builder' "$REFS/builders.md"
 assert_text "a single-file piece is always serial" 'single file.*always serial' "$REFS/builders.md"
 assert_text "parallel directions are merged by the merger" 'merger. agent' "$REFS/builders.md"
@@ -69,7 +69,12 @@ echo "$plan" | grep -qx "attempt a branch=loop/world-r1-a worktree=$work/site-wo
 
 # ADR 0010: Fable by kind of work, polish left to the user
 grep -q 'escalat' "$REPO_ROOT/skills/orchestration/creative-loop/references/review.md" "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && fail "stuck work no longer escalates" || pass "stuck work no longer escalates"
-grep -q 'shader, material, water or rich animation' "$REPO_ROOT/skills/orchestration/creative-loop/references/builders.md" && pass "Fable takes shader and animation work" || fail "Fable takes shader and animation work"
+assert_text "every direction is built by the session or Opus first" 'Opus first' "$REFS/builders.md"
+assert_text "Fable has a cap per hour of budget" 'one Fable builder per hour of budget' "$REFS/builders.md"
+assert_text "the skill never plans a direction [hard]" 'never plan a direction `\[hard\]`' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md"
+assert_text "a fix never moves a review camera" 'never a review view, pose, camera or time' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md"
+assert_text "the reviewer judges joins in the hero view" 'hero view' "$REPO_ROOT/agents/orchestration/reviewer.md"
+assert_text "the log carries Builders" '^Builders: 1' "$REFS/loop-log.md"
 grep -q 'Polish for you' "$REPO_ROOT/skills/orchestration/creative-loop/references/hand-off.md" && pass "the hand-off lists polish for the user" || fail "the hand-off lists polish for the user"
 grep -q 'not only the side the camera favours' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "the life pass covers the whole subject" || fail "the life pass covers the whole subject"
 

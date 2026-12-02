@@ -26,19 +26,20 @@ One line per criterion, as the `reviewer` agent returns it:
 
 ## What the script says
 
-`done-rule.py` prints `verdict: <word>` first, then `reason:`, `direction:`, `open:` and `polish:` lines. A 1 is fixed once: a 1 still there at the next review, or any 1 after three reviews, is a `polish:` line for the user, not a direction. It reads the log's `## Directions` and `## Cycles` and the findings files, in this order:
+`done-rule.py` prints `verdict: <word>` first, then `reason:`, `direction:`, `open:` and `polish:` lines. A 0 gets two fix rounds from the session or Opus, then one Fable builder. A 1 is fixed once: a 1 still there at the next review, or any 1 after three reviews, is a `polish:` line for the user, not a direction. It reads the log's `## Directions` and `## Cycles` and the findings files, in this order:
 
 | Verdict | Meaning | Do |
 | ------- | ------- | -- |
-| `done-open` | stuck: a 0 that survived two fix attempts, the same 0s twice in a row, or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
+| `done-open` | stuck: a 0 still there after its Fable builder, a 0 that needs Fable past the cap (one Fable builder per hour of budget), or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
 | `build` | a direction is unchecked | build it |
 | `review` | no review yet, or work since the last one | run a review cycle |
 | `repeat` | the last review was malformed | run the review once more; the malformed file stays as logged |
-| `fix` | a 0, a fixable 1, a failed check or a missed target | add each `direction:` line as an unchecked direction, ending in `[hard]` only for shader, material, water or rich animation work (a 0 or 1 becomes `<id> (<view>, <region>): <sentence>`), build them, then review again |
+| `fix` | a 0, a fixable 1, a failed check or a missed target | add each `direction:` line as an unchecked direction (a 0 or 1 becomes `<id> (<view>, <region>): <sentence>`), build them with the session or Opus, then review again |
+| `fable` | a 0 survived two fix rounds | as `fix`; a direction the script ends in `[hard]` goes to one Fable builder |
 | `confirm` | no 0 and nothing left to fix, with one reviewer | run the hand-off review with a second reviewer |
 | `done` | two reviewers, no 0 and nothing left to fix, check and target met | the run ends clean |
 
-A review also shoots the close join poses ART.md names. The Stop hook allows the stop on `done` and `done-open`, and blocks with the matching instruction otherwise. The time ceiling still ends any run. A `Status: done` the agent writes changes nothing; only `stopped` (the user's) does.
+A review also shoots the close join poses ART.md names; the reviewer judges each join in the hero view too. A fix changes the piece: moving a review view, pose, camera or time so a finding leaves the frame is not a fix. The Stop hook allows the stop on `done` and `done-open`, and blocks with the matching instruction otherwise. The time ceiling still ends any run. A `Status: done` the agent writes changes nothing; only `stopped` (the user's) does.
 
 At hand-off, run the script once more and write its `open:` lines under `## Open items` and in the summary. A reviewer and the user may disagree: the user wins, and the criterion is rewritten or removed.
 
