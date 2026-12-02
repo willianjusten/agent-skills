@@ -48,7 +48,7 @@ has skills/realtime/kitbash/references/characters.md 'contact sheet' "kitbash: a
 has skills/realtime/kitbash/references/characters.md 'theme' "kitbash: assets match the theme before palette"
 has skills/realtime/piece-build/references/three-webgpu.md 'capable machine' "piece-build: a capable machine never gets worse"
 has skills/realtime/piece-build/references/three-webgpu.md 'steady' "piece-build: steady before rich"
-has skills/realtime/piece-build/SKILL.md 'loading state' "piece-build: a visible wait shows a loading state in the piece's identity"
+has skills/realtime/piece-build/SKILL.md 'loading screen in the piece.s own identity' "piece-build: a visible wait shows a loading state in the piece's identity"
 has skills/game/game-design/SKILL.md 'own icon' "game-design: each owned item has its own icon"
 has skills/game/game-design/SKILL.md 'earned' "game-design: power is earned"
 
