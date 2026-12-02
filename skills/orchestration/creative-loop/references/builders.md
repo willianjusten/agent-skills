@@ -6,7 +6,7 @@ The session holds the log, looks at every shot itself and commits. It builds sma
 
 - **The session**, by default: one change of a few minutes, then a shot, a look, the check and a commit. Split a direction into such steps rather than building it in one go.
 - **A fresh builder** when the direction is marked `[big]` (the planner marks a separable module across several files, more than about 15 minutes of work), or once the session's context passes about 150K tokens (from then on every direction goes to a builder, so the session stays small).
-- **A direction marked `[hard]`** (open-ended or risky), or one already failed twice, goes to a Fable builder (that work needs the stronger model): the same agent with the model override `fable`.
+- **A direction marked `[hard]`** (open-ended or risky), one already failed twice, or one the done rule escalates (a criterion stuck below 2 with over a quarter of the budget left), goes to a Fable builder (that work needs the stronger model): the same agent with the model override `fable`.
 
 ## Context contract
 

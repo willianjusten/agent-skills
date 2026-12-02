@@ -67,4 +67,9 @@ plan=$("$PLAN" --repo "$repo" --app world --attempts 2 --run-id r1 2>&1) && pass
 echo "$plan" | grep -qx "attempt a branch=loop/world-r1-a worktree=$work/site-world-r1-a" && pass "plan names a worktree beside the repo" || fail "plan names a worktree beside the repo" "$plan"
 "$PLAN" --lab "$repo" --app world --attempts 1 --run-id r1 >/dev/null 2>&1 && pass "--lab still accepted" || fail "--lab still accepted"
 
+# ADR 0009: stuck work escalates to a Fable builder before the run ends
+grep -q '`escalate`' "$REPO_ROOT/skills/orchestration/creative-loop/references/review.md" && pass "review.md lists the escalate verdict" || fail "review.md lists the escalate verdict"
+grep -q 'escalates once' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "SKILL.md escalates stuck work once" || fail "SKILL.md escalates stuck work once"
+grep -q 'underside' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "the life pass covers the underside" || fail "the life pass covers the underside"
+
 [ "$failures" -eq 0 ] || exit 1

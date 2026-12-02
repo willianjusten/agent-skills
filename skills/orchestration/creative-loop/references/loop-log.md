@@ -70,8 +70,8 @@ Stop input (Claude Code hooks docs, Stop): common fields `session_id`, `transcri
 | No marker, other session, missing log, unparsable budget | allow |
 | Stale marker: older than the budget plus an hour (7 days for a cycle budget) | allow |
 | `Status: stopped` | allow |
-| `done-rule.py` says `done` or `done-open` (every criterion at 2, check and target met, or stuck) | allow |
-| `done-rule.py` says `repeat`, `fix`, `confirm` or `review` | block with that instruction |
+| `done-rule.py` says `done` or `done-open` (every criterion at 2, check and target met, or stuck after an escalation or late in the budget) | allow |
+| `done-rule.py` says `repeat`, `fix`, `escalate`, `confirm` or `review` | block with that instruction |
 | Budget spent (end time passed or cycle lines >= N), whatever the status | allow |
 | Log and working tree identical to the previous blocked stop | allow (loop breaker) |
 | An unchecked direction exists | block with the first one |

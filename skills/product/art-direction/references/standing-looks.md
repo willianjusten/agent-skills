@@ -13,7 +13,8 @@ Defaults the user has held across pieces. Use them as the recommended answer in 
 
 - Bold by default: a saturated, varied palette with warm and cool accents, so neighbouring objects (roofs, doors, boats, flowers) differ in hue, not only in shade. Rich water and sky. A muted or gray scene needs the pitch to ask for it.
 - Atmosphere is welcome: bloom, a dramatic sky, glow at night. Do not thin it to look restrained.
-- A scene is alive: things move (creatures, smoke, water, plants) and small story details sit beyond the required items.
+- A scene is alive: things move (creatures, smoke, water, plants) and small story details sit beyond the required items, on the whole subject: its top, its edges and underside (hanging vines, roots, rock spikes) and the space around it (side pieces, small satellites).
+- Joins are clean: where parts meet (a stream turning into a waterfall, a path onto a bridge, a roof onto a wall) the surfaces continue without a seam, gap or hard edge.
 
 ## Light, shade and atmosphere
 

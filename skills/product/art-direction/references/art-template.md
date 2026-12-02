@@ -25,7 +25,7 @@ The palette sets the mood, not a whitelist: varied hues around it are welcome, a
 ## Camera
 - Subject height in the frame: <share>, for example 0.45 of the frame height at the hero pose.
 - Solve the distance rather than guess it. Perspective: `distance = subject_height / (2 * share * tan(fov_vertical / 2))`, measured to the subject's center. Orthographic: `view_height = subject_height / share`. Write the solved number here: <distance or view height>.
-- Pose list: <hero pose, one or two others, each with direction and height above the ground>.
+- Pose list: <hero pose, one or two others, each with direction and height above the ground>, and a close pose on each place where parts meet (a waterfall lip, a bridge end, a door).
 - Motion: <what the camera does, or `still`>; it never clips through the subject or the ground.
 
 ## Avoid
@@ -40,4 +40,5 @@ One per line, `<id> | <view> | <rule a reviewer sees or does not see>`. Ids run 
 - C5 | hero pose | the subject silhouette reads as <shape> with effects off
 - C6 | every pose | none of the Avoid looks is present
 - C7 | every pose, strip | nothing clips: no object passes through another, the ground or water, and no geometry is cut or broken
-- C8 | close pose, strip | life beyond the required items: at least three moving or story details (creatures, smoke, props, plants)
+- C8 | close pose, strip | life beyond the required items: at least three moving or story details (creatures, smoke, props, plants), with some on the edges, underside or around the subject, not only on top
+- C9 | join poses | each place where parts meet continues cleanly, with no seam, gap or hard edge

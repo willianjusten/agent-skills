@@ -30,7 +30,8 @@ One line per criterion, as the `reviewer` agent returns it:
 
 | Verdict | Meaning | Do |
 | ------- | ------- | -- |
-| `done-open` | stuck: a 0 or 1 that survived two fix attempts, the same findings twice in a row, or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
+| `done-open` | stuck: a 0 or 1 that survived two fix attempts or the same findings twice in a row, after an escalation or with a quarter of the budget or less left; or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
+| `escalate` | stuck as above, with no Fable builder since the previous review and over a quarter of the budget left | add each `direction:` line as an unchecked direction ending in `[hard]`, hand it to a Fable builder with the findings, the shot and the files to read and edit, then review again |
 | `build` | a direction is unchecked | build it |
 | `review` | no review yet, or work since the last one | run a review cycle |
 | `repeat` | the last review was malformed | run the review once more; the malformed file stays as logged |
@@ -38,7 +39,7 @@ One line per criterion, as the `reviewer` agent returns it:
 | `confirm` | every criterion at 2 with one reviewer | run the hand-off review with a second reviewer |
 | `done` | two reviewers, every criterion at 2, check and target met | the run ends clean |
 
-The Stop hook allows the stop on `done` and `done-open`, and blocks with the matching instruction otherwise. The time ceiling still ends any run. A `Status: done` the agent writes changes nothing; only `stopped` (the user's) does.
+A review also shoots the close join poses ART.md names. The Stop hook allows the stop on `done` and `done-open`, and blocks with the matching instruction otherwise. The time ceiling still ends any run. A `Status: done` the agent writes changes nothing; only `stopped` (the user's) does.
 
 At hand-off, run the script once more and write its `open:` lines under `## Open items` and in the summary. A reviewer and the user may disagree: the user wins, and the criterion is rewritten or removed.
 
