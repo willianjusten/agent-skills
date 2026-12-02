@@ -1,6 +1,6 @@
 # Stop at close and nice: Fable by kind of work, a 1 fixed once, polish left to the user
 
-Status: accepted. Replaces point 1 of [0009](0009-escalate-before-giving-up.md) and amends point 4 of [0008](0008-small-steps-in-the-session.md).
+Status: accepted; point 1 and the "same 0s twice" ending of point 3 replaced by [0011](0011-opus-first-and-a-fable-cap.md). Replaces point 1 of [0009](0009-escalate-before-giving-up.md) and amends point 4 of [0008](0008-small-steps-in-the-session.md).
 
 ## Context
 
