@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests for the orchestration rules of the creative-loop skill (ADR 0005): context contract, first frame
+# Tests for the orchestration rules of the creative-loop skill (ADRs 0005 and 0008): context contract, first frame
 # per profile, shot per direction, Fable escalation, parallel worktrees, log fields, no game rules in
 # the experiment profile, and --attempts in any repo. Hermetic.
 
@@ -18,7 +18,13 @@ assert_text() { # <name> <pattern> [file]
 }
 
 assert_text "skill links the builders reference" 'references/builders.md'
-assert_text "skill hands a direction to a fresh builder" 'fresh builder'
+assert_text "the session builds small steps itself" 'session builds.*small steps|small steps.*session builds'
+assert_text "a big direction goes to a fresh builder" '\[big\].*fresh builder|fresh builder.*\[big\]' "$REFS/builders.md"
+assert_text "a large context hands over to builders" '150K' "$REFS/builders.md"
+assert_text "a builder's message names the files it needs" 'files to read and edit' "$REFS/builders.md"
+assert_text "parallel builders are capped and opt-in" '--builders' 
+assert_text "a life pass comes before the first review" 'life pass'
+assert_text "a 1 is fixed too" 'every criterion is at 2|every criterion at 2'
 assert_text "context contract lists what a builder gets" 'direction.*brief.*art direction.*adapter.*last hand-back' "$REFS/builders.md"
 assert_text "hand-back is at most 15 lines" 'at most 15 lines' "$REFS/builders.md"
 assert_text "orchestrator never reads a transcript" 'never reads a builder.s transcript' "$REFS/builders.md"

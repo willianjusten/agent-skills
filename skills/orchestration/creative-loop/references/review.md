@@ -4,7 +4,7 @@ Once the directions are built, review and fix cycles repeat until a script says 
 
 ## One review cycle
 
-1. **Shoot.** Run the adapter's `shot` with the brief's Review views as `--views "<name>=<query>,..." --sheet`, and the recording as `--strip "<seconds>,..."` (the starters' `shot.mjs`: the sheet is `<out>/sheet.png`, the strip `<out>/strip.png`; the clock is stepped, so a strip of 8 frames takes seconds). Pick strip times that cover the motion the criteria name. Done when both images exist.
+1. **Shoot.** Run the adapter's `shot` with the brief's Review views as `--views "<name>=<query>,..." --sheet`, and the recording as `--strip "<seconds>,..."` (the starters' `shot.mjs`: the sheet is `<out>/sheet.png`, the strip `<out>/strip.png`; the clock is stepped, so a strip of 8 frames takes seconds). Pick strip times that cover the motion the criteria name, including moments when moving parts (water, creatures, the orbiting camera) pass close to other objects, where clipping shows. Done when both images exist.
 2. **Review.** Start the `reviewer` agent with the two image paths, the criteria (the `C<n>` list at the end of `ART.md` plus any the brief adds) and nothing else: no code, no builder reasoning, no history. Save its reply as it came, to `.loop/reviews/<n>.txt` beside the log (`<n>` is the cycle number; `<n>b` for a second reviewer).
 3. **Measure.** Run the adapter's `check` (every feature passes its check) and read the target's metrics from the shot or the check output (frame budget, draw calls, triangles, texture memory) against the brief's Target. With `--slow-checks`, add `checkSlow`.
 4. **Log.** One `## Cycles` line, with the minutes the cycle took:
@@ -30,13 +30,13 @@ One line per criterion, as the `reviewer` agent returns it:
 
 | Verdict | Meaning | Do |
 | ------- | ------- | -- |
-| `done-open` | stuck: a 0 that survived two fix attempts, the same findings twice in a row, or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
+| `done-open` | stuck: a 0 or 1 that survived two fix attempts, the same findings twice in a row, or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
 | `build` | a direction is unchecked | build it |
 | `review` | no review yet, or work since the last one | run a review cycle |
 | `repeat` | the last review was malformed | run the review once more; the malformed file stays as logged |
-| `fix` | a 0, a failed check or a missed target | add each `direction:` line as an unchecked direction (a 0 becomes `<id> (<view>, <region>): <sentence>`), build them, then review again |
-| `confirm` | clean with one reviewer | run the hand-off review with a second reviewer |
-| `done` | two reviewers, no 0, check and target met | the run ends clean |
+| `fix` | a 0 or 1, a failed check or a missed target | add each `direction:` line as an unchecked direction (a 0 or 1 becomes `<id> (<view>, <region>): <sentence>`), build them, then review again |
+| `confirm` | every criterion at 2 with one reviewer | run the hand-off review with a second reviewer |
+| `done` | two reviewers, every criterion at 2, check and target met | the run ends clean |
 
 The Stop hook allows the stop on `done` and `done-open`, and blocks with the matching instruction otherwise. The time ceiling still ends any run. A `Status: done` the agent writes changes nothing; only `stopped` (the user's) does.
 

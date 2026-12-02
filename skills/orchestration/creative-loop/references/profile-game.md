@@ -13,7 +13,7 @@ A running scene with the player and the core object or enemy on screen, in motio
 
 ## Review cycle
 
-Check the fresh shots in the order of `game-design` "Reviewing a build" (each finding names its rule), and these notes brief the next builder only: directions come from the blind reviewer's 0s and the contract, and your own look never ends or extends a run. Run the UI pass ([ui-pass.md](ui-pass.md)) with its game rules: read the check's screens sheet (every screen on one sheet) and the shots behind it, fix every `ui layout` FAIL, and hold each screen to `game-design` `references/ui-ux.md`.
+Check the fresh shots in the order of `game-design` "Reviewing a build" (each finding names its rule), and these notes brief the next step only: directions come from the blind reviewer's findings below 2, the life pass and the contract, and your own look never ends or extends a run. Run the UI pass ([ui-pass.md](ui-pass.md)) with its game rules: read the check's screens sheet (every screen on one sheet) and the shots behind it, fix every `ui layout` FAIL, and hold each screen to `game-design` `references/ui-ux.md`.
 
 ## Hand-off
 

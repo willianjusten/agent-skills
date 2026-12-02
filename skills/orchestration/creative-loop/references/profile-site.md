@@ -14,7 +14,7 @@ The first page at the brief's main width with its hero element rendered (headlin
 
 ## Review cycle
 
-Check the fresh shots against the brief's pillars, Not this list and done condition, in that order, and these notes brief the next builder only: directions come from the blind reviewer's 0s and the contract, and your own look never ends or extends a run. Run the UI pass ([ui-pass.md](ui-pass.md)) at every width the brief names, holding each screen to the repo's own UI rules. With `--slow-checks`, run `checkSlow` in every review cycle; without it, leave it to the user.
+Check the fresh shots against the brief's pillars, Not this list and done condition, in that order, and these notes brief the next step only: directions come from the blind reviewer's findings below 2, the life pass and the contract, and your own look never ends or extends a run. Run the UI pass ([ui-pass.md](ui-pass.md)) at every width the brief names, holding each screen to the repo's own UI rules. With `--slow-checks`, run `checkSlow` in every review cycle; without it, leave it to the user.
 
 ## Hand-off
 

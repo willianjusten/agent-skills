@@ -20,7 +20,7 @@ flowchart LR
 | Adapter | the repo's shot, check, verify and record commands  and a profile: game, experiment or site |
 | Branch | `loop/<app>` in its own worktree, or the current branch when the piece already exists |
 | Log | `LOOP.md` header, directions from the brief, GitHub issues or `.scratch/` tickets, `.loop-active` |
-| Cycles | a fresh builder per direction, one commit and one log line per green cycle (builder, model, hand-back, shot), an on-track verdict per direction |
+| Cycles | small steps built in the session (a fresh builder only for big work), one commit and one log line per green cycle (builder, model, hand-back, shot), an on-track verdict per direction |
 | Hand-off | a summary, met tickets closed, files sent to you, a push notification; `verify` and `record` with `--slow-checks`, a run article (one frame per cycle, time and cost, as a private artifact page) with `--article` |
 
 ## Usage
