@@ -117,12 +117,7 @@ extra_cycles="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings zero.txt; c
 - 3 2026-06-01T11:25:00Z fixed; check PASS
 - 4 2026-06-01T11:30:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
 start_run
-expect_block "the same findings twice with budget left escalate to a Fable builder" "Fable builder"
-extra_cycles="- 2 2026-06-01T11:20:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min
-- 3 2026-06-01T11:25:00Z fixed; check PASS; builder builder model fable-5.2 (hard); shot s.png; hand-back -
-- 4 2026-06-01T11:30:00Z review: reviewers 1; findings zero.txt; check PASS; target PASS; 3 min" write_log "45 minutes, ends 2026-06-01T12:45:00Z" running "- [x] one"
-start_run
-expect_allow "the same findings twice after a Fable escalation end the run (done with open items)"
+expect_allow "the same findings twice end the run (done with open items)"
 write_log "45 minutes, ends 2026-06-01T12:45:00Z" stopped "- [ ] open"
 start_run
 expect_allow "allows when Status is stopped"

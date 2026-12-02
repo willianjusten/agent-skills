@@ -85,15 +85,31 @@ findings r1 "${CLEAN_A[@]}"
 write_log "- [x] one" < <(review_line 2 reviews/r1.txt,reviews/one.txt 2 PASS PASS)
 expect "a 1 from the hand-off reviewer blocks done" fix "direction: C2"
 findings one2 "C1 | 2 | pose 1 | center | fine" "C2 | 1 | pose 2 | right | waterfall still thin"
-findings one3 "C1 | 2 | pose 1 | center | fine" "C2 | 1 | pose 2 | right | waterfall thin again"
 write_log "- [x] one" "- [x] fix" < <({
   review_line 2 reviews/one.txt 1 PASS PASS
   build_line 3 "fix 1"
   review_line 4 reviews/one2.txt 1 PASS PASS
-  build_line 5 "fix 2"
-  review_line 6 reviews/one3.txt 1 PASS PASS
 })
-expect "a 1 that survived two fixes ends the run with open items" done-open "open: C2 (pose 2, right)"
+expect "a 1 still there after its fix round goes on the polish list" confirm "polish: C2 (pose 2, right): waterfall still thin"
+grep -q '^direction:' <<<"$output" && fail "a polished 1 is not a direction" "$output" || pass "a polished 1 is not a direction"
+findings late "C1 | 1 | pose 1 | center | hero a little small" "C2 | 2 | pose 2 | right | fine"
+write_log "- [x] one" "- [x] fix" < <({
+  review_line 2 reviews/r1.txt 1 PASS PASS
+  build_line 3 "fix 1"
+  review_line 4 reviews/r1.txt 1 PASS PASS
+  build_line 5 "fix 2"
+  review_line 6 reviews/late.txt 1 PASS PASS
+})
+expect "a new 1 after three reviews goes on the polish list" confirm "polish: C1 (pose 1, center)"
+findings z3 "C1 | 0 | pose 1 | top | sky clipped"
+write_log "- [x] one" "- [x] fix" < <({
+  review_line 2 reviews/r1.txt 1 PASS PASS
+  build_line 3 "fix 1"
+  review_line 4 reviews/r1.txt 1 PASS PASS
+  build_line 5 "fix 2"
+  review_line 6 reviews/z3.txt 1 PASS PASS
+})
+expect "a 0 is fixed after three reviews" fix "direction: C1 (pose 1, top)"
 
 # check or target not met stops done
 findings r1 "${CLEAN_A[@]}"
@@ -143,36 +159,6 @@ write_log "- [x] one" "- [x] fix" < <({
   review_line 4 reviews/b.txt 1 PASS PASS
 })
 expect "a 0 after one fix is still a fix" fix "direction: C1"
-
-# With more than a quarter of the budget left, stuck work escalates to a Fable builder once first
-timed_log() { # <now offset in minutes from the start> <direction lines...>, cycle lines on stdin
-  local offset="$1"
-  shift
-  write_log "$@"
-  sed -i.bak '2a\
-Started: 2026-06-01T11:00:00Z\
-Budget: 60 minutes, ends 2026-06-01T12:00:00Z
-' "$log" && rm -f "$log.bak"
-  export LOOP_NOW=$(( $(date -u -j -f %Y-%m-%dT%H:%M:%SZ 2026-06-01T11:00:00Z +%s 2>/dev/null || date -u -d 2026-06-01T11:00:00Z +%s) + offset * 60 ))
-}
-stuck_cycles() {
-  review_line 2 reviews/a.txt 1 PASS PASS
-  build_line 3 "fix 1"
-  review_line 4 reviews/b.txt 1 PASS PASS
-  build_line 5 "fix 2"
-  review_line 6 reviews/c.txt 1 PASS PASS
-}
-timed_log 26 "- [x] one" "- [x] fix" < <(stuck_cycles)
-expect "stuck with over a quarter of the budget left escalates" escalate "direction: C1 (pose 1, top)"
-timed_log 50 "- [x] one" "- [x] fix" < <(stuck_cycles)
-expect "stuck with under a quarter of the budget left ends with open items" done-open "open: C1"
-timed_log 30 "- [x] one" "- [x] fix" "- [x] C1 [hard]" < <({
-  stuck_cycles
-  echo "- 7 2026-06-01T11:40:00Z C1 rebuilt; check 12 PASS; builder agent model fable-5.2"
-  review_line 8 reviews/c.txt 1 PASS PASS
-})
-expect "stuck again after a Fable escalation ends with open items" done-open "open: C1"
-unset LOOP_NOW
 
 # The same findings twice in a row end the run
 findings s1 "${ZERO_C1_C2[@]}"

@@ -12,8 +12,8 @@
 # the hook writes that session_id into the marker. Removing the marker ends the run.
 #
 # Allows the stop when: no marker, other session, log missing, Status: stopped (the user's early
-# end), the done rule says the run is finished (done-rule.py next to this hook, ADRs 0006 and 0008:
-# every criterion at 2 in the blind reviewers' findings, check and target met, or an open-items ending), budget
+# end), the done rule says the run is finished (done-rule.py next to this hook, ADRs 0006, 0008 and 0010:
+# no 0 and no fixable 1 in the blind reviewers' findings, check and target met, or an open-items ending), budget
 # spent (cycle count or end time), a stale marker (older than the budget plus an
 # hour; 7 days for a cycle budget), or the agent stopped twice with the loop log
 # and the repo that holds it unchanged (loop breaker, state kept in
@@ -97,14 +97,12 @@ echo "$fingerprint" >"$state_file"
 
 shots_step="shoot the brief's review views into one contact sheet and a short stepped-clock recording into one strip (shot script, references/review.md), then start the blind reviewer agent on the sheet and the strip with the criteria and nothing else (no code, no reasoning)"
 log_step="log one Cycles line: '- <n> <time>Z review: reviewers <1|2>; findings <path>[,<path>]; check <PASS|FAIL>; target <PASS|FAIL>; <minutes>'"
-unchecked_note="Add each 0 and 1 as an unchecked direction in the loop log ($log_path) and build them."
+unchecked_note="Add each 0 and each fixable 1 as an unchecked direction in the loop log ($log_path) and build them."
 case "$rule_verdict" in
   repeat) reason="The last review did not follow the findings format. Run the review cycle once more: $shots_step; then $log_step." ;;
   fix) reason="The blind review left work. Add each of these as an unchecked direction in the loop log ($log_path), tick them as you build them, then run a new review cycle:
 $rule_directions" ;;
-  escalate) reason="These criteria survived two fixes and over a quarter of the budget is left. Add each as an unchecked direction ending in [hard] in the loop log ($log_path) and hand each to a Fable builder (references/builders.md) with the findings, the shot and the files to read and edit; log its cycle line with its model, then run a new review cycle:
-$rule_directions" ;;
-  confirm) reason="One reviewer found every criterion at 2. Run the hand-off review cycle with a second reviewer: $shots_step; then $log_step with the second findings file added; the lower value wins." ;;
+  confirm) reason="One reviewer found no 0 and nothing left to fix. Run the hand-off review cycle with a second reviewer: $shots_step; then $log_step with the second findings file added; the lower value wins." ;;
   review) reason="Every direction is checked. Run a review cycle: $shots_step; then $log_step. $unchecked_note" ;;
   *)
     if [ -n "$next_direction" ]; then
