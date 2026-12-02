@@ -24,7 +24,7 @@ assert_text "a large context hands over to builders" '150K' "$REFS/builders.md"
 assert_text "a builder's message names the files it needs" 'files to read and edit' "$REFS/builders.md"
 assert_text "parallel builders are capped and opt-in" '--builders' 
 assert_text "a life pass comes before the first review" 'life pass'
-assert_text "a 1 is fixed too" 'every criterion is at 2|every criterion at 2'
+assert_text "a 1 is fixed once, then left as polish" 'and so does a 1 once'
 assert_text "context contract lists what a builder gets" 'direction.*brief.*art direction.*adapter.*last hand-back' "$REFS/builders.md"
 assert_text "hand-back is at most 15 lines" 'at most 15 lines' "$REFS/builders.md"
 assert_text "orchestrator never reads a transcript" 'never reads a builder.s transcript' "$REFS/builders.md"
@@ -67,9 +67,10 @@ plan=$("$PLAN" --repo "$repo" --app world --attempts 2 --run-id r1 2>&1) && pass
 echo "$plan" | grep -qx "attempt a branch=loop/world-r1-a worktree=$work/site-world-r1-a" && pass "plan names a worktree beside the repo" || fail "plan names a worktree beside the repo" "$plan"
 "$PLAN" --lab "$repo" --app world --attempts 1 --run-id r1 >/dev/null 2>&1 && pass "--lab still accepted" || fail "--lab still accepted"
 
-# ADR 0009: stuck work escalates to a Fable builder before the run ends
-grep -q '`escalate`' "$REPO_ROOT/skills/orchestration/creative-loop/references/review.md" && pass "review.md lists the escalate verdict" || fail "review.md lists the escalate verdict"
-grep -q 'escalates once' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "SKILL.md escalates stuck work once" || fail "SKILL.md escalates stuck work once"
+# ADR 0010: Fable by kind of work, polish left to the user
+grep -q 'escalat' "$REPO_ROOT/skills/orchestration/creative-loop/references/review.md" "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && fail "stuck work no longer escalates" || pass "stuck work no longer escalates"
+grep -q 'shader, material, water or rich animation' "$REPO_ROOT/skills/orchestration/creative-loop/references/builders.md" && pass "Fable takes shader and animation work" || fail "Fable takes shader and animation work"
+grep -q 'Polish for you' "$REPO_ROOT/skills/orchestration/creative-loop/references/hand-off.md" && pass "the hand-off lists polish for the user" || fail "the hand-off lists polish for the user"
 grep -q 'not only the side the camera favours' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "the life pass covers the whole subject" || fail "the life pass covers the whole subject"
 
 [ "$failures" -eq 0 ] || exit 1

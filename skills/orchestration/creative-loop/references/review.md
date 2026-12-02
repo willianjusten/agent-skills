@@ -26,18 +26,17 @@ One line per criterion, as the `reviewer` agent returns it:
 
 ## What the script says
 
-`done-rule.py` prints `verdict: <word>` first, then `reason:`, `direction:` and `open:` lines. It reads the log's `## Directions` and `## Cycles` and the findings files, in this order:
+`done-rule.py` prints `verdict: <word>` first, then `reason:`, `direction:`, `open:` and `polish:` lines. A 1 is fixed once: a 1 still there at the next review, or any 1 after three reviews, is a `polish:` line for the user, not a direction. It reads the log's `## Directions` and `## Cycles` and the findings files, in this order:
 
 | Verdict | Meaning | Do |
 | ------- | ------- | -- |
-| `done-open` | stuck: a 0 or 1 that survived two fix attempts or the same findings twice in a row, after an escalation or with a quarter of the budget or less left; or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
-| `escalate` | stuck as above, with no Fable builder since the previous review and over a quarter of the budget left | add each `direction:` line as an unchecked direction ending in `[hard]`, hand it to a Fable builder with the findings, the shot and the files to read and edit, then review again |
+| `done-open` | stuck: a 0 that survived two fix attempts, the same 0s twice in a row, or a review malformed twice | the run ends; copy each `open:` line into `## Open items` with its shot path |
 | `build` | a direction is unchecked | build it |
 | `review` | no review yet, or work since the last one | run a review cycle |
 | `repeat` | the last review was malformed | run the review once more; the malformed file stays as logged |
-| `fix` | a 0 or 1, a failed check or a missed target | add each `direction:` line as an unchecked direction (a 0 or 1 becomes `<id> (<view>, <region>): <sentence>`), build them, then review again |
-| `confirm` | every criterion at 2 with one reviewer | run the hand-off review with a second reviewer |
-| `done` | two reviewers, every criterion at 2, check and target met | the run ends clean |
+| `fix` | a 0, a fixable 1, a failed check or a missed target | add each `direction:` line as an unchecked direction, ending in `[hard]` only for shader, material, water or rich animation work (a 0 or 1 becomes `<id> (<view>, <region>): <sentence>`), build them, then review again |
+| `confirm` | no 0 and nothing left to fix, with one reviewer | run the hand-off review with a second reviewer |
+| `done` | two reviewers, no 0 and nothing left to fix, check and target met | the run ends clean |
 
 A review also shoots the close join poses ART.md names. The Stop hook allows the stop on `done` and `done-open`, and blocks with the matching instruction otherwise. The time ceiling still ends any run. A `Status: done` the agent writes changes nothing; only `stopped` (the user's) does.
 
