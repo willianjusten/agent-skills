@@ -1,6 +1,6 @@
 # Escalate before giving up, life on the whole subject, clean joins
 
-Status: accepted. Amends point 4 of [0008](0008-small-steps-in-the-session.md).
+Status: accepted; point 1 replaced by [0010](0010-stop-at-close-and-nice.md). Amends point 4 of [0008](0008-small-steps-in-the-session.md).
 
 ## Context
 

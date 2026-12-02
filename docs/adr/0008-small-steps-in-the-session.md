@@ -1,6 +1,6 @@
 # Small steps in the session, builders for big work, every criterion at 2
 
-Status: accepted; point 4 amended by [0009](0009-escalate-before-giving-up.md). Replaces points 2 and 4 of [0005](0005-orchestrator-and-role-agents.md) and the "only a 0 becomes a direction" part of point 4 of [0006](0006-blind-reviewer-and-done-rule.md).
+Status: accepted; point 4 amended by [0009](0009-escalate-before-giving-up.md) and [0010](0010-stop-at-close-and-nice.md). Replaces points 2 and 4 of [0005](0005-orchestrator-and-role-agents.md) and the "only a 0 becomes a direction" part of point 4 of [0006](0006-blind-reviewer-and-done-rule.md).
 
 ## Context
 
