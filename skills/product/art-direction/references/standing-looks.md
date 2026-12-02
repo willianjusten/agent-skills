@@ -9,6 +9,12 @@ Defaults the user has held across pieces. Use them as the recommended answer in 
 - A target frame is a direction, not a spec to copy. When it is clean and the build is more fluid, keep the fluid shapes and motion.
 - Measure likeness, do not eyeball it: pick four to six zones, compare their mean luminance in the build with the reference, and fix the largest gap first.
 
+## Colour and life
+
+- Bold by default: a saturated, varied palette with warm and cool accents, so neighbouring objects (roofs, doors, boats, flowers) differ in hue, not only in shade. Rich water and sky. A muted or gray scene needs the pitch to ask for it.
+- Atmosphere is welcome: bloom, a dramatic sky, glow at night. Do not thin it to look restrained.
+- A scene is alive: things move (creatures, smoke, water, plants) and small story details sit beyond the required items.
+
 ## Light, shade and atmosphere
 
 - Shade keeps its colour; nothing is crushed to pure black, and no colour is a pure primary.

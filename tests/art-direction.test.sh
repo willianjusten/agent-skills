@@ -24,6 +24,10 @@ done
 grep -q 'C1 |' "$template" && pass "criteria use an id the reviewer can echo" || fail "criteria use an id the reviewer can echo"
 grep -qi 'tan' "$template" && grep -qi 'share of the frame' "$template" && pass "camera solves the distance for a stated share of the frame" || fail "camera solves the distance for a stated share of the frame"
 
+grep -qi 'bold' "$skill_dir/references/standing-looks.md" && pass "standing looks default to a bold, colourful palette" || fail "standing looks default to a bold, colourful palette"
+grep -q 'Nothing outside this palette' "$template" && fail "template no longer forbids colours outside the palette" || pass "template no longer forbids colours outside the palette"
+grep -qi 'clips' "$template" && pass "template criteria include no clipping" || fail "template criteria include no clipping"
+grep -qi 'life' "$template" && pass "template criteria include life and story detail" || fail "template criteria include life and story detail"
 grep -qi 'no taste file' "$skill" && pass "skill states it reads no taste file" || fail "skill states it reads no taste file"
 grep -q 'taste\.md' "$skill" "$template" && fail "skill and template do not name taste.md"
 

@@ -29,6 +29,9 @@ assert_text "reviewer sees renders only" 'you see renders only' reviewer
 assert_text "reviewer receives no code and no builder reasoning" 'no code and no builder reasoning' reviewer
 assert_text "reviewer edits nothing" 'do not edit anything' reviewer
 assert_text "reviewer description says it never changes code" 'never changes code' reviewer
+assert_text "reviewer scores visible clipping as 0" 'clipping.*0|0.*clipping' reviewer
+assert_text "reviewer never flags a colour only for being off-palette" 'never a finding on its own' reviewer
+assert_text "builder works only from the files it is given" 'files named' builder
 assert_text "reviewer returns the fixed findings format" '^## Findings format' reviewer
 assert_text "reviewer findings line is criterion id, score, view, region, sentence" 'criterion id> \| <0, 1 or 2> \| <view> \| <region>' reviewer
 

@@ -23,6 +23,12 @@ Score every criterion against the views:
 - `1`: partly met.
 - `2`: met.
 
+Be strict where a viewer would be:
+
+- Any visible clipping (an object through another, the ground or water) or cut or broken geometry is a 0, however small, when it shows at normal viewing size. Look for it in the strip's motion frames as well as the poses.
+- A required item that is thin, tiny or barely readable is a 1 at best.
+- A colour outside the palette is never a finding on its own; score colour by what the criterion asks.
+
 Give evidence for each: the view and the region of it. Score each criterion on its own. Give no total, no ranking, no taste verdict and no comparison between alternatives.
 
 ## Findings format

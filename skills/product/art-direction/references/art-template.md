@@ -3,11 +3,11 @@
 One page. Every line is a rule a builder follows and a reviewer can check by looking at a frame.
 
 ## Palette
-<three to six colors, each `#hex role`; roles such as ground, subject, accent, light, shadow tint>
+<five to eight colors, each `#hex role`; roles such as ground, subject, accents (warm and cool), light, shadow tint>
 - `#______` ground: <where it is used, at most what share of the frame>
 - `#______` subject: <...>
 - `#______` accent: <the one thing allowed to be brightest or most saturated>
-Nothing outside this palette except tints and shades of it.
+The palette sets the mood, not a whitelist: varied hues around it are welcome, and a colour outside it is never a finding on its own.
 
 ## Light and dark
 - Key light: <direction and warmth>; fill and rim: <one line each or `none`>.
@@ -29,13 +29,15 @@ Nothing outside this palette except tints and shades of it.
 - Motion: <what the camera does, or `still`>; it never clips through the subject or the ground.
 
 ## Avoid
-- <five looks or defaults to keep out, each visible in one frame: flat unlit gray, pure black shadows, one repeated copy of a prop, centered subject on empty ground, stock bloom over everything>
+- <five looks or defaults to keep out, each visible in one frame: flat unlit gray, a muted or desaturated scene, pure black shadows, one repeated copy of a prop, centered subject on empty ground>
 
 ## Criteria
 One per line, `<id> | <view> | <rule a reviewer sees or does not see>`. Ids run C1, C2, in order; the reviewer answers with the same id. At most 12, each tied to a section above, none about taste.
 - C1 | hero pose | the subject fills about <share> of the frame height
-- C2 | every pose | no color outside the palette except tints and shades
+- C2 | every pose | the frame holds several saturated hues with warm and cool accents; no large flat gray area
 - C3 | hero pose | the subject separates from the ground in value without relying on color
 - C4 | every pose | each object has contact shade where it meets the ground
 - C5 | hero pose | the subject silhouette reads as <shape> with effects off
 - C6 | every pose | none of the Avoid looks is present
+- C7 | every pose, strip | nothing clips: no object passes through another, the ground or water, and no geometry is cut or broken
+- C8 | close pose, strip | life beyond the required items: at least three moving or story details (creatures, smoke, props, plants)
