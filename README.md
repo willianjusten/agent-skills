@@ -138,7 +138,7 @@ Each skill has a scope that decides where it shows up:
 | `spoke` | Spoke only |
 | `off` | nowhere (kept on record, not installed) |
 
-Own skills declare it in frontmatter. Vendored skills get one line in [`scopes.json`](scopes.json); a vendored skill missing from it is not installed. A subagent in `agents/<category>/<name>.md` (none today) uses the same `metadata.scope` and is linked into `~/.claude/agents/`; only `personal`, `both` and `off` apply, since Spoke has no agent source.
+Own skills declare it in frontmatter. Vendored skills get one line in [`scopes.json`](scopes.json); a vendored skill missing from it is not installed. A subagent in `agents/<category>/<name>.md` uses the same `metadata.scope` and is linked into `~/.claude/agents/`; only `personal`, `both` and `off` apply, since Spoke has no agent source.
 
 ```yaml
 metadata:
@@ -167,17 +167,15 @@ agent-skills/
 │   ├── product/
 │   ├── realtime/
 │   ├── game/
-│   ├── creative/
 │   └── orchestration/
+├── agents/                         own subagents: builder, reviewer, merger, scout
 ├── vendor/                         one skills-lock.json per source in git; skills fetched by install.sh
-│   ├── anthropics/skills/
-│   ├── mattpocock/skills/
-│   ├── robonuggets/skill-creator-plus/
-│   └── vercel-labs/agent-browser/
+│   └── <owner>/<repo>/
 ├── scopes.json                     scope for each vendored skill, grouped by source
 ├── harness/
 │   ├── shared/                     instructions.md (~/.claude/CLAUDE.md), CODING_STANDARDS.md
-│   └── claude/                     settings.json, statusline-command.sh, hooks/loop-stop.sh
+│   └── claude/                     settings.json, statusline-command.sh, hooks/ (the creative loop's)
+├── scripts/                        cost-report
 ├── docs/                           guides, adr/ and images/ (diagrams for this README)
 ├── tests/                          *.test.sh files, run by tests/run.sh
 ├── install.sh                      the only command
@@ -192,7 +190,7 @@ agent-skills/
 
 | Command | Effect |
 | ------- | ------ |
-| `./install.sh` | Installs each vendor source at its locked commit with `npx skills` (skipped when the lock is unchanged since the last run) and applies the `matt-code-review` rename; links `~/.claude/CLAUDE.md`, `CODING_STANDARDS.md`, `settings.json` and `statusline-command.sh` and `hooks/loop-stop.sh` into `harness/`; links each `personal`/`both` skill into `~/.claude/skills/<name>` and each `personal`/`both` agent into `~/.claude/agents/<name>.md`; removes links into this repo that are no longer wanted; applies the Spoke layer when `~/Developer/spoke` exists |
+| `./install.sh` | Installs each vendor source at its locked commit with `npx skills` (skipped when the lock is unchanged since the last run) and applies the `matt-code-review` rename; links `~/.claude/CLAUDE.md`, `CODING_STANDARDS.md`, `settings.json`, `statusline-command.sh` and the loop's `hooks/` into `harness/`, and `scripts/cost-report`; links each `personal`/`both` skill into `~/.claude/skills/<name>` and each `personal`/`both` agent into `~/.claude/agents/<name>.md`; removes links into this repo that are no longer wanted; applies the Spoke layer when `~/Developer/spoke` exists |
 | `./install.sh --update [<owner>/<repo>]` | Moves every source, or the one named, to its newest upstream commit with only the skills `scopes.json` enables, rewrites its lock, prints the diff of those skills and lists new upstream skills as candidates |
 | `./install.sh --force` | Replaces a real file that sits where a link should go |
 | `./install.sh check` | Runs the `skill-creator-plus` validator on every own skill, plus scope and README checks; checks each agent for `name` (equal to its file name), `description`, `model` and a scope |

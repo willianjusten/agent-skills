@@ -1,6 +1,6 @@
 # How the creative flow works
 
-From a spark of an idea to a delivered build. One agent works in your own session, so every step shows in the terminal. You approve the pitch and the brief; after that the loop runs until its directions and reviews run dry, or its budget is spent.
+From a spark of an idea to a delivered build. One agent works in your own session, so every step shows in the terminal. You approve the pitch and the brief; after that the loop runs until the done rule is met or its budget is spent.
 
 <p align="center">
   <img src="images/creative-loop.svg" alt="Ideation, art direction and brief, approved by you; then creative-loop scaffolds a run branch and loop log, runs the inner loop edit, shot, look, check, commit, the Stop hook hands back the next direction while budget is left, then hand-off." width="100%">
@@ -18,8 +18,8 @@ flowchart TD
   S --> G[loop log and marker]
   G --> IN[inner loop: edit, shot, look, check, commit]
   IN -->|direction met| H{Stop hook}
-  H -->|budget left| IN
-  H -->|budget spent| D[hand-off]
+  H -->|work and budget left| IN
+  H -->|done rule met or budget spent| D[hand-off]
 ```
 
 ## The steps
@@ -59,21 +59,21 @@ The `brief` skill turns the pitch into a one-page `BRIEF.md` and shows you the p
 /creative-loop PITCH.md --budget 45m --mode review
 ```
 
-Arguments: `<pitch, brief path or idea> [--budget 45m | 8h | 20cycles] [--mode review|overnight] [--attempts 1..3] [--repo <path>] [--app <name>] [--slow-checks] [--article]`. An argument or answer that is missing gets a default, logged as `Default: ...` under `## Notes`: mode `review`, 45 minutes (review) or 8 hours (overnight), the repo's adapter, an app name taken from the pitch, and slow checks and the run article off.
+Arguments: `<pitch, brief path or idea> [--budget 45m | 8h | 20cycles] [--mode review|overnight] [--ask gates|never|each] [--attempts 1..3] [--builders 1..3] [--repo <path>] [--app <name>] [--slow-checks] [--article]`. An argument or answer that is missing gets a default, logged as `Default: ...` under `## Notes`: mode `review`, 45 minutes (review) or 8 hours (overnight), the repo's adapter, an app name taken from the pitch, and slow checks and the run article off.
 
 Two opt-in flags cover the parts that take minutes, so a run spends its budget on the piece: `--slow-checks` runs the adapter's `checkSlow` in review cycles and `verify` and `record` at hand-off (on a site, often a full browser performance pass of ten minutes or more); `--article` saves a frame per cycle and publishes the run article, a private artifact page with the frames, time and token cost. Without them the per-cycle `check` is the only gate, no artifact is published, and the summary names the commands to run yourself, usually at the end of a bigger loop. Asking for either one in the conversation works too.
 
 The skill never works on the default branch. It runs `git worktree add -b loop/<app> <repo-parent>/<repo-dirname>-<app> HEAD` from the repo, the adapter's `install`, then its `scaffold` when the piece is new, copies the brief to the adapter's `brief` path and commits the scaffold. `check` must pass on the untouched template.
 
-`scripts/start-run.sh --app-dir <worktree>/apps/<category>/<app> --budget <budget> --mode <mode> --title <title>` then fills `LOOP.md` (header and directions from the brief, or from GitHub issues or `.scratch/` tickets with `--directions-from`), writes `.loop-active` in the folder the session started in and ignores `.loop-active*` in git. Format of the log: [loop-log.md](../skills/orchestration/creative-loop/references/loop-log.md).
+`scripts/start-run.sh --app-dir <the brief's folder in the run folder> --budget <budget> --mode <mode> --title <title>` then fills `LOOP.md` (header and directions from the brief, or from GitHub issues or `.scratch/` tickets with `--directions-from`), writes `.loop-active` in the folder the session started in and ignores `.loop-active*` in git. Format of the log: [loop-log.md](../skills/orchestration/creative-loop/references/loop-log.md).
 
 ## 5. Inner loop
 
 For each direction, in order:
 
 1. Read the unchecked `## Notes` lines (this is where you steer), re-read the brief's pillars and Not this list, and add a Notes line: `On track`, `Drifted: ...` or `Brief is wrong: ...`.
-2. Edit, then `pnpm shot <app> <seconds...>` and read the images. A change you have not looked at is not done.
-3. `pnpm check <app>` and fix every FAIL.
+2. Edit, then run the adapter's `shot` and look at the images. A change you have not looked at is not done.
+3. Run the adapter's `check` and fix every FAIL.
 4. When it is green, commit on the run branch and add one line under `## Cycles`:
    `- <n> <UTC time> <what changed>; check <PASS|FAIL counts>; <minutes used>`.
 
@@ -110,11 +110,12 @@ When all are done, the adapter's `record`, given the attempt folders, writes one
 Once the hook lets the agent stop, it follows `references/hand-off.md` of the skill:
 
 1. Set `Status: done` in the log; delete `.loop-active` and `.loop-active.state`.
-2. From the run worktree: `pnpm check <app>`; with `--slow-checks` also `pnpm record <app>`, then `pnpm verify <app>`, otherwise the summary says they were not run. A failing gate is fixed or listed as an open item; a threshold is never edited to pass.
-3. Write `.verify/<app>/summary.md` (at most 40 lines): branch, changes, open items, check results, defaults taken.
-4. With `--article`, publish the run article. Send `summary.md` (and `play.mp4`, `play-contact-sheet.png` when `record` ran) with SendUserFile, then one PushNotification with the verdict.
+2. From the run worktree: the adapter's `check`; with `--slow-checks` also `checkSlow`, `record`, then `verify`, otherwise the summary says they were not run. A failing gate is fixed or listed as an open item; a threshold is never edited to pass.
+3. Write `summary.md` in the adapter's `out` folder (at most 50 lines): play links, changes, open items, check results, polish left for you, defaults taken.
+4. With `--article`, publish the run article. Send the screens sheet, the video and contact sheet when `record` ran, and `summary.md` with SendUserFile.
 5. Close the GitHub tickets the run met, with a comment naming the commits.
-6. Stop. Nothing is merged, pushed or deployed; the branch waits for you.
+6. Send one PushNotification with the verdict.
+7. Stop. Nothing is merged, pushed or deployed; the branch waits for you.
 
 ## Setting up a repo
 
@@ -122,4 +123,4 @@ Run `/setup-creative` once in the repo. It writes `.claude/creative.json`, the a
 
 ## Naming siblings
 
-Any skill may name a sibling it lists in `metadata.uses`; `creative-loop` lists `ideation brief piece-build game-feel game-design ui-polish`, and `brief`, `piece-build` and `game-feel` list `game-design`. An **orchestrator** is a skill in `skills/orchestration/` (or an agent in `agents/`) whose main job is running others. `./install.sh check` fails when a skill names a sibling in backticks without listing it, or lists one that is missing or scoped where it cannot see it. Why: [ADR 0003](adr/0003-skills-name-siblings-through-uses.md). Why the loop is thin: [ADR 0002](adr/0002-thin-loop.md).
+Any skill may name a sibling it lists in `metadata.uses`; `creative-loop` lists the skills it runs and its `builder`, `merger` and `reviewer` agents, and `brief`, `piece-build` and `game-feel` list `game-design`. An **orchestrator** is a skill in `skills/orchestration/` (or an agent in `agents/`) whose main job is running others. `./install.sh check` fails when a skill names a sibling in backticks without listing it, or lists one that is missing or scoped where it cannot see it. Why: [ADR 0003](adr/0003-skills-name-siblings-through-uses.md). Why the loop is thin: [ADR 0002](adr/0002-thin-loop.md).

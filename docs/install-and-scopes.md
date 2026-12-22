@@ -17,7 +17,7 @@ Run `check` first and fix every error before a plain `./install.sh`. Requirement
 
 - Own skills (`skills/<category>/<name>/`) and `personal` or `both` vendored skills into `~/.claude/skills/<name>`.
 - Agents (`agents/<category>/<name>.md`) into `~/.claude/agents/`.
-- `harness/shared/instructions.md` as `~/.claude/CLAUDE.md`, plus `CODING_STANDARDS.md`, `settings.json`, the statusline and the `loop-stop` hook.
+- `harness/shared/instructions.md` as `~/.claude/CLAUDE.md`, plus `CODING_STANDARDS.md`, `settings.json`, the statusline, the creative loop's hooks (`loop-stop.sh`, `ask-never.sh`, `done-rule.py`, `loop-lib.sh`) and `scripts/cost-report`.
 - Git hooks: it sets `core.hooksPath` to `.githooks/`, whose `pre-commit` runs `tests/run.sh` and `./install.sh check`.
 
 `vendor/<owner>/<repo>/skills-lock.json` pins each source to an upstream commit; the fetched `.agents/` folder is gitignored. The only local patch is renaming Matt's `code-review` to `matt-code-review`.

@@ -7,7 +7,7 @@ Conventions for working in this repository. This file is for agents editing the 
 | Path | Owner | Edit it? |
 | ---- | ----- | -------- |
 | `skills/<category>/<name>/` | this repo | yes: own skills |
-| `agents/<category>/<name>.md` | this repo | yes, when a role-scoped subagent is worth having. The folder does not exist today; `install.sh` still links any file there into `~/.claude/agents/`. Frontmatter needs `name` (equal to the file name), `description`, `model` and `metadata.scope` (`personal`, `both` or `off`) |
+| `agents/<category>/<name>.md` | this repo | yes, when a role-scoped subagent is worth having. `orchestration/` holds the loop's `builder`, `reviewer` and `merger`, and `scout`; `install.sh` links each file into `~/.claude/agents/`. Frontmatter needs `name` (equal to the file name), `description`, `model` and `metadata.scope` (`personal`, `both` or `off`) |
 | `vendor/<owner>/<repo>/skills-lock.json` | `./install.sh --update` | no: rewritten on update; review the printed upstream diff, then commit it. Pins the source to an upstream commit |
 | `vendor/<owner>/<repo>/.agents/` | `install.sh` (fetched from the lock) | no: gitignored and refetched. The only local patch is the `code-review` rename in `apply_renames`; policy goes in `harness/` files the skills already read |
 | `scopes.json` | this repo | yes: one line per vendored skill |
@@ -61,7 +61,7 @@ Sections in this order, nothing else:
 ## Harness files
 
 - `harness/shared/instructions.md` is `~/.claude/CLAUDE.md`.
-- `harness/claude/hooks/loop-stop.sh` is the Stop hook that drives the creative loop; format in `skills/orchestration/creative-loop/references/loop-log.md`.
+- `harness/claude/hooks/loop-stop.sh` is the Stop hook that drives the creative loop, with `done-rule.py` (decides when a run is done), `ask-never.sh` (answers questions under `Ask: never`) and the shared `loop-lib.sh` beside it; format in `skills/orchestration/creative-loop/references/loop-log.md`.
 - `tests/old-harness-removed.test.sh` fails when a doc names a removed skill, agent, hook or file; add a name there when you remove a piece.
 - Claude Code writes `/config` changes through the `settings.json` symlink. Review those diffs and strip machine-specific values before committing.
 
