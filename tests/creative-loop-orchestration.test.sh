@@ -47,7 +47,7 @@ assert_text "parallel directions are merged by the merger" 'merger. agent' "$REF
 assert_text "serial is the default" 'one builder at a time' "$REFS/builders.md"
 assert_text "log format records builder and model" 'builder <name> model <model>' "$REFS/loop-log.md"
 assert_text "log format records the hand-back" 'hand-back <one line>' "$REFS/loop-log.md"
-assert_text "cycle line in the skill carries builder fields" 'builder <name> model <model>; hand-back'
+assert_text "the skill sends the cycle line format to the log reference" 'Cycles. line .*references/loop-log\.md'
 
 # No game-only rule in the experiment profile
 if grep -qE 'game-feel|game-design|HUD|Reviewing a build|gameplay event' "$REFS/profile-experiment.md"; then
@@ -76,7 +76,7 @@ assert_text "a fix never moves a review camera" 'never a review view, pose, came
 assert_text "the reviewer judges joins in the hero view" 'hero view' "$REPO_ROOT/agents/orchestration/reviewer.md"
 assert_text "the log carries Builders" '^Builders: 1' "$REFS/loop-log.md"
 grep -q 'Polish for you' "$REPO_ROOT/skills/orchestration/creative-loop/references/hand-off.md" && pass "the hand-off lists polish for the user" || fail "the hand-off lists polish for the user"
-grep -q 'not only the side the camera favours' "$REPO_ROOT/skills/orchestration/creative-loop/SKILL.md" && pass "the life pass covers the whole subject" || fail "the life pass covers the whole subject"
+grep -q 'not only the side the camera favours' "$REPO_ROOT/skills/orchestration/creative-loop/references/review.md" && pass "the life pass covers the whole subject" || fail "the life pass covers the whole subject"
 
 # Loading screen: themed from ART.md, never in a capture, the repo's package or an inline loader, shaders warmed first
 for profile in game experiment; do

@@ -2,6 +2,10 @@
 
 Once the directions are built, review and fix cycles repeat until a script says the run is done (decision: `docs/adr/0006-blind-reviewer-and-done-rule.md`). The builder's own review never ends a run. The user's taste stays the user's: no model ranks or scores taste.
 
+## Before the first review: the life pass
+
+When the brief's last direction is ticked, add three or more small life and story details the brief does not list (animals, props, smoke, plants, side pieces, each fitting the piece) as unchecked directions, and build them as small steps. Spread them over the whole subject as the camera sees it, its sides and edges and the space around it, not only the side the camera favours. With each later fix cycle, while more than a quarter of the budget is left, add one more.
+
 ## One review cycle
 
 1. **Shoot.** Run the adapter's `shot` with the brief's Review views as `--views "<name>=<query>,..." --sheet`, and the recording as `--strip "<seconds>,..."` (the starters' `shot.mjs`: the sheet is `<out>/sheet.png`, the strip `<out>/strip.png`; the clock is stepped, so a strip of 8 frames takes seconds). Pick strip times that cover the motion the criteria name, including moments when moving parts (water, creatures, the orbiting camera) pass close to other objects, where clipping shows. Done when both images exist.
