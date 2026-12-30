@@ -39,7 +39,7 @@ check_jq() {
 check_jq "AskUserQuestion runs the ask-never hook" '[.hooks.PreToolUse[] | select(.matcher == "AskUserQuestion") | .hooks[].command] | any(contains("ask-never.sh"))'
 check_jq "Opus is the default session model" '.model == "opus"'
 check_jq "Opus compacts at about 250K" '.modelSettings["claude-opus-5-6"].autoCompactWindow == 250000'
-check_jq "Fable uses its default effort" '[.modelSettings | to_entries[] | select(.key | startswith("claude-fable")) | .value.effortLevel // empty] | length == 0'
+check_jq "Fable uses its default effort" '[.effortLevel, (.modelSettings | to_entries[] | select(.key | startswith("claude-fable")) | .value.effortLevel)] | all(. == null)'
 check_jq "Bash output is capped at about 8000 characters" '.env.BASH_MAX_OUTPUT_LENGTH == "8000"'
 check_jq "artifact publishing permissions are allowed" '[.permissions.allow[] | select(startswith("mcp__claude-artifacts__"))] | length == 3'
 

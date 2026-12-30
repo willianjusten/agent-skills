@@ -116,7 +116,6 @@
     }
   },
   "feedbackDrafts": "notify",
-  "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5-6": {
       "autoCompactWindow": 250000,
