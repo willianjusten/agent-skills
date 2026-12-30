@@ -118,23 +118,15 @@
   "feedbackDrafts": "notify",
   "effortLevel": "medium",
   "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "medium"
-    },
-    "claude-opus-5": {
-      "effortLevel": "medium"
-    },
-    "claude-opus-5-5": {
-      "autoCompactWindow": 250000
-    },
-    "claude-fable-5-2": {
+    "claude-opus-5-6": {
+      "autoCompactWindow": 250000,
       "effortLevel": "medium"
     }
   },
   "tui": "default",
+  "skipWorkflowUsageWarning": true,
   "preferredNotifChannel": "auto",
   "remoteControlAtStartup": true,
-  "skipWorkflowUsageWarning": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
