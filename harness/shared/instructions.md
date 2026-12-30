@@ -5,6 +5,7 @@ When rules conflict: safety rules > skill instructions > style. Matt Pocock's sk
 ## Safety (always)
 
 - Never merge into the default branch or merge PRs unless I explicitly ask in that conversation. Never force-push or delete remote branches.
+- After a branch is merged into the remote default branch, delete the local copy without asking, along with local branches merged through it: switch to the default branch, pull, then `git branch -d`. Never use `-D`; if `-d` refuses (such as after a squash merge) or a worktree uses the branch, leave it and tell me.
 - Never read or print `.env*` contents or secrets.
 
 ## General
