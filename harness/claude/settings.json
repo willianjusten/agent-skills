@@ -104,7 +104,8 @@
   },
   "enabledPlugins": {
     "warp@claude-code-warp": true,
-    "vercel@claude-plugins-official": true
+    "vercel@claude-plugins-official": true,
+    "fullstory@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "claude-code-warp": {
